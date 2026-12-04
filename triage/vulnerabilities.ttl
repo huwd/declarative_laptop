@@ -571,24 +571,16 @@ triage:avahi-0.8
     a triage:Statement ;
     vex:product <pkg:nix/avahi@0.8> ;
     vex:vulnerability nvd:CVE-2025-59529 ;
-    vex:status "affected" ;
-    triage:until "2026-12-31"^^xsd:date ;
+    vex:status "not_affected" ;
+    vex:justification "vulnerable_code_not_in_execute_path" ;
     vex:statusNotes """
-        avahi-daemon runs (GNOME service discovery).
-        The simple-protocol server ignores its client limit, allowing a local user to exhaust connections: local DoS only, single-user machine.
-        Re-checked on 2026-11-22: the v0.8 source defines CLIENTS_MAX in avahi-daemon/simple-protocol.c but never checks it, so 0.8 is affected.
-        The nixpkgs package carries a note that this CVE 'is introduced by 4e2e1ea', but that commit only touches avahi-core/wide-area.c, so the note does not make 0.8 a false positive.
-        NVD lists no fixed release (affected through 0.9-rc5), and nixpkgs ships 0.8 with no patch for it.
-        Renewed for four weeks given the low impact.
-        Re-checked on 2026-12-04: still no fix. The first candidate (avahi/avahi#808) closed unmerged, the follow-up (avahi/avahi#975) is a draft last updated on 2026-10-30, the latest release is still 0.8, and the nixpkgs bump to 0.9-rc5 (NixOS/nixpkgs#588164) wouldn't fix it.
-        Not in KEV and not memory corruption, so it isn't run ahead (ADR 0029).
-        avahi-daemon is disabled from 2026-12-04 (modules/services.nix), because printing, which it was enabled for, is off; the avahi libraries stay in the closure through cups, gvfs and pipewire, but the vulnerable socket server is in the daemon.
-        Renewed to 2026-12-31 to re-check the upstream draft sooner.
+        The simple-protocol socket server in avahi-daemon ignores its client limit (CLIENTS_MAX is defined in avahi-daemon/simple-protocol.c but never checked), so a local user can exhaust its connections: a local denial of service.
+        NVD lists no fixed release (affected through 0.9-rc5); upstream's first fix (avahi/avahi#808) closed unmerged and the follow-up (avahi/avahi#975) was still a draft on 2026-12-04.
+        avahi-daemon is disabled from 2026-12-04 (services.avahi.enable = false in modules/services.nix), so the vulnerable server never runs.
+        The avahi client libraries stay in the closure through cups, gvfs, pipewire and geoclue, but the bug is in the daemon.
+        Re-check this if avahi is re-enabled.
         """ ;
-    vex:actionStatement """
-        do not give untrusted users a local account or run untrusted code on this machine; if mDNS (.local) lookups stop working, restart avahi-daemon.
-        """ ;
-    rdfs:seeAlso <https://github.com/huwd/declarative_laptop/issues/17> .
+    rdfs:seeAlso <https://github.com/huwd/declarative_laptop/issues/182> .
 
 triage:cfitsio-4.7.0
     a triage:Statement ;
@@ -641,24 +633,19 @@ triage:cjson-1.7.19-compare-unused
         """ ;
     rdfs:seeAlso <https://github.com/huwd/declarative_laptop/issues/182> .
 
-triage:cups-2.4.20-unpatched
+triage:cups-2.4.20-cupsd-not-running
     a triage:Statement ;
     vex:product <pkg:nix/cups@2.4.20> ;
     vex:vulnerability nvd:CVE-2026-107885 ;
-    vex:status "affected" ;
-    triage:until "2026-12-20"^^xsd:date ;
+    vex:status "not_affected" ;
+    vex:justification "vulnerable_code_not_in_execute_path" ;
     vex:statusNotes """
-        A denial of service in the cupsd scheduler (CVSS 3.3), fixed in CUPS 2.4.21, which has not been released.
-        nixpkgs moved to 2.4.20 on nixos-unstable by 2026-12-01, which fixes the other seven CVEs accepted under 2.4.19.
-        services.printing is disabled, so cupsd never runs; only the libcups client library stays in the closure, pulled in by GTK, Qt and similar.
-        The bug is not in libcups.
-        Accepted as low risk until 2026-12-20, in line with the other low-impact statements.
-        Re-check for a CUPS 2.4.21 bump in nixpkgs before this expires.
+        A denial of service in the cupsd scheduler (cupsdCheckJobs), fixed in CUPS 2.4.21, which has not been released; the bug is not in libcups.
+        services.printing is disabled, so cupsd never runs: cups.service and cups.socket are inactive and nothing listens on port 631 (checked on 2026-12-04).
+        The cups package stays in the closure because GTK 3 and 4, Firefox, Chrome, the Electron apps, VS Code, Spotify, freerdp and GNOME Settings link libcups, and GNOME Settings, Chrome and the Discord and Steam FHS environments pull in the full package, whose cupsd binary nothing starts.
+        Re-check this if services.printing is ever enabled.
         """ ;
-    vex:actionStatement """
-        do not re-enable services.printing until a fixed CUPS lands, and do not run cupsd or open IPP (port 631) in the meantime.
-        """ ;
-    rdfs:seeAlso <https://github.com/huwd/declarative_laptop/issues/17> .
+    rdfs:seeAlso <https://github.com/huwd/declarative_laptop/issues/182> .
 
 triage:ffmpeg-9.0.2-unpatched
     a triage:Statement ;
@@ -697,6 +684,8 @@ triage:ffmpeg-9.0.2-unpatched
         On 2026-11-24 the expiry was kept rather than extended, so the progress of the 9.1 bump gets checked.
         Re-check for an ffmpeg bump in nixpkgs before this expires.
         Re-checked on 2026-12-04: 9.1 is in staging but not yet in master or nixos-unstable, and is expected in nixos-unstable around 2026-12-22 (see triage:ffmpeg-9.0.2-unpatched-december), so this was renewed to that date.
+        Also on 2026-12-04: the "master only" notes above are out of date. The G.726, CLJR and Bink fixes were backported to release/9.1 (commits 96e6a064, 181bef5a and 90e0f583) and are in the n9.1 tag; the other fixes in this statement weren't checked individually.
+        No CVE here is in CISA's KEV catalogue (version 2026.12.04), so none is run ahead (ADR 0029).
         """ ;
     vex:actionStatement """
         until nixpkgs ships a fixed ffmpeg, do not play, transcode or thumbnail media from untrusted sources with ffmpeg or apps built on it (especially RTSP, RTMP, DASH or sftp URLs, and MP4 or MKV files from unknown senders).
@@ -798,7 +787,8 @@ triage:ffmpeg-9.0.2-32-bit-only
     vex:statusNotes """
         Each is an integer overflow that NVD describes as reachable only on 32-bit builds, where a size calculation wraps at 2^32 and undersizes a buffer.
         CVE-2026-125213 (PSD decoder), 125222 (Hap decoder), 125227 (cbs_jpeg_write_scan), 125251 (VVC reference picture lists) and 125253 (cbs_vp9 superframe index).
-        The code is compiled into this x86_64 build, but its size types are 64-bit, so crafted input cannot make the calculation wrap.
+        The x86_64 ffmpeg builds use 64-bit size types, so crafted input cannot make the calculation wrap in them.
+        Corrected on 2026-12-04: the closure also has a 32-bit (i686) ffmpeg-headless 9.0.2, pulled in only by the 32-bit PipeWire that services.pipewire.alsa.support32Bit adds for 32-bit games. The overflow is possible in principle there, but that build only handles a 32-bit game's own audio.
         Checked against the NVD descriptions on 2026-12-04.
         """ ;
     rdfs:seeAlso <https://github.com/huwd/declarative_laptop/pull/163> .
@@ -885,7 +875,7 @@ triage:libsndfile-1.2.2-unpatched
     vex:product <pkg:nix/libsndfile@1.2.2> ;
     vex:vulnerability nvd:CVE-2024-50613 , nvd:CVE-2025-52194 , nvd:CVE-2025-56226 ;
     vex:status "affected" ;
-    triage:until "2026-12-20"^^xsd:date ;
+    triage:until "2027-01-03"^^xsd:date ;
     vex:statusNotes """
         No release since 1.2.2, and Nixpkgs has no patch for these three (re-checked on 2026-11-22).
         All need a crafted audio file opened by an app using libsndfile;
@@ -893,6 +883,10 @@ triage:libsndfile-1.2.2-unpatched
         Accepted as low risk; renewed for two weeks given that CVSS.
         Re-checked on 2026-12-04: nixos-unstable and master still ship 1.2.2, patched only for CVE-2024-50612 and CVE-2026-37555.
         Renewed to 2026-12-20, in line with the other low-impact statements.
+        Re-checked again on 2026-12-04 for #182: upstream fixed these on master (CVE-2024-50613 in ecbccc2f, 2026-10-27) but hasn't released, and no Nixpkgs pull request patches them, so there is no fix to wait for.
+        CVE-2024-50613 and CVE-2025-56226 are in the MPEG Layer III encoder, reached only when writing MP3; CVE-2025-52194, the IRCAM header overflow, is the one that matters, and nothing here opens IRCAM files on its own.
+        None is in CISA's KEV catalogue. A fix would have to patch libsndfile itself, rebuilding PipeWire, PulseAudio and GStreamer, so it isn't run ahead (ADR 0029).
+        Renewed to 2027-01-03.
         Drop this statement when a fixed libsndfile lands.
         """ ;
     vex:actionStatement """
