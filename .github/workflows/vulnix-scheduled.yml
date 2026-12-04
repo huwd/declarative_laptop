@@ -43,6 +43,20 @@ jobs:
             --no-link --print-out-paths)
           echo "closure=$CLOSURE" >> "$GITHUB_OUTPUT"
 
+      # Same NVD cache as build.yml, which explains it. The nightly scan
+      # runs on main, so it refreshes the cache every day.
+      - name: Date the vulnix cache
+        id: nvd
+        run: echo "key=vulnix-nvd-$(date -u +%F)" >> "$GITHUB_OUTPUT"
+
+      - name: Restore vulnix's NVD cache
+        id: nvd-restore
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: ${{ runner.temp }}/vulnix-cache
+          key: ${{ steps.nvd.outputs.key }}
+          restore-keys: vulnix-nvd-
+
       # Fails the job if a triage statement breaks the SHACL rules (ADR 0024).
       - name: Compile vulnerability triage
         id: triage
@@ -57,8 +71,15 @@ jobs:
           set +e
           nix build --inputs-from . nixpkgs#vulnix --no-link
           # Same mirror as build.yml and the justfile.
-          nix run --inputs-from . nixpkgs#vulnix -- --mirror https://vig-os.github.io/nvd-mirror/ --closure "$CLOSURE" --whitelist "$WHITELIST" > vulnix-report.txt 2>&1
+          nix run --inputs-from . nixpkgs#vulnix -- --cache-dir "$RUNNER_TEMP/vulnix-cache" --mirror https://vig-os.github.io/nvd-mirror/ --closure "$CLOSURE" --whitelist "$WHITELIST" > vulnix-report.txt 2>&1
           echo "exit-code=$?" >> "$GITHUB_OUTPUT"
+
+      - name: Save vulnix's NVD cache
+        if: steps.nvd-restore.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: ${{ runner.temp }}/vulnix-cache
+          key: ${{ steps.nvd.outputs.key }}
 
       - name: Open, update or close the findings issue
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3  # v9.0.0

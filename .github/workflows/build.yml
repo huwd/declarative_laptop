@@ -281,6 +281,25 @@ jobs:
           path: ${{ runner.temp }}/nix-pkgs
           key: ${{ steps.pkgs.outputs.key }}
 
+      # vulnix parses NVD's yearly feeds into a 219 MB cache. A scan takes
+      # about 107 s from nothing and 43 s from a warm cache (#179). A warm
+      # cache doesn't go stale: vulnix skips its update only if the cache
+      # was refreshed in the last 2 hours, fetches NVD's "modified" feed if
+      # it's under 7 days old, and fetches every feed otherwise. The key
+      # changes each UTC day; main and the nightly scan save it, and every
+      # run restores the newest one.
+      - name: Date the vulnix cache
+        id: nvd
+        run: echo "key=vulnix-nvd-$(date -u +%F)" >> "$GITHUB_OUTPUT"
+
+      - name: Restore vulnix's NVD cache
+        id: nvd-restore
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: ${{ runner.temp }}/vulnix-cache
+          key: ${{ steps.nvd.outputs.key }}
+          restore-keys: vulnix-nvd-
+
       # Fails the job if a triage statement breaks the SHACL rules (ADR 0024).
       - name: Compile vulnerability triage
         id: triage
@@ -297,8 +316,17 @@ jobs:
           # NVD retired the legacy bulk feeds vulnix relies on; --mirror points
           # at a community-run re-host of the same nvdcve-2.0-<year>.json.gz
           # layout. See https://github.com/nix-community/vulnix/issues/171
-          nix run --inputs-from . nixpkgs#vulnix -- --mirror https://vig-os.github.io/nvd-mirror/ --closure ${{ steps.build.outputs.closure }} --whitelist "${{ steps.triage.outputs.dir }}/vulnix.toml" > vulnix-report.txt 2>&1
+          nix run --inputs-from . nixpkgs#vulnix -- --cache-dir "$RUNNER_TEMP/vulnix-cache" --mirror https://vig-os.github.io/nvd-mirror/ --closure ${{ steps.build.outputs.closure }} --whitelist "${{ steps.triage.outputs.dir }}/vulnix.toml" > vulnix-report.txt 2>&1
           echo "exit-code=$?" >> "$GITHUB_OUTPUT"
+
+      - name: Save vulnix's NVD cache (main only)
+        if: >-
+          github.ref == 'refs/heads/main'
+          && steps.nvd-restore.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: ${{ runner.temp }}/vulnix-cache
+          key: ${{ steps.nvd.outputs.key }}
 
       - name: Post vulnix findings as PR comment
         if: github.event_name == 'pull_request'
