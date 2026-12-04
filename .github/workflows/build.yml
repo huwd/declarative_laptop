@@ -158,12 +158,15 @@ jobs:
             --no-link --print-out-paths)
           echo "closure=$CLOSURE" >> "$GITHUB_OUTPUT"
 
-      # Only main writes the package cache: PR-scoped entries are invisible
-      # to other branches anyway, and main is the only writer PRs trust.
-      - name: Export cached packages (main only)
+      # main and pull requests both write the package cache. GitHub scopes a
+      # PR's entry to that PR, so it never reaches main or another PR: main
+      # stays the only writer that other branches trust. A PR's entry only
+      # saves rebuilding on its own later runs, which matters for the PR
+      # that bumps nixpkgs, where main's entry can't match (#171).
+      - name: Export cached packages
         id: pkgs-export
         if: >-
-          github.ref == 'refs/heads/main'
+          (github.ref == 'refs/heads/main' || github.event_name == 'pull_request')
           && steps.pkgs.outputs.key != ''
           && steps.pkgs-restore.outputs.cache-hit != 'true'
         env:
@@ -188,7 +191,7 @@ jobs:
           echo "Exporting $(wc -l < "$DIR/export-list") paths ($(du -h "$DIR/pkgs.export" | cut -f1)), $(wc -l < "$DIR/deps") dependencies left to cache.nixos.org"
           echo "save=true" >> "$GITHUB_OUTPUT"
 
-      - name: Save cached packages (main only)
+      - name: Save cached packages
         if: steps.pkgs-export.outputs.save == 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:
