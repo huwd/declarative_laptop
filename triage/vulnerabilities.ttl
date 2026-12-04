@@ -572,7 +572,7 @@ triage:avahi-0.8
     vex:product <pkg:nix/avahi@0.8> ;
     vex:vulnerability nvd:CVE-2025-59529 ;
     vex:status "affected" ;
-    triage:until "2026-12-20"^^xsd:date ;
+    triage:until "2026-12-31"^^xsd:date ;
     vex:statusNotes """
         avahi-daemon runs (GNOME service discovery).
         The simple-protocol server ignores its client limit, allowing a local user to exhaust connections: local DoS only, single-user machine.
@@ -580,6 +580,10 @@ triage:avahi-0.8
         The nixpkgs package carries a note that this CVE 'is introduced by 4e2e1ea', but that commit only touches avahi-core/wide-area.c, so the note does not make 0.8 a false positive.
         NVD lists no fixed release (affected through 0.9-rc5), and nixpkgs ships 0.8 with no patch for it.
         Renewed for four weeks given the low impact.
+        Re-checked on 2026-12-04: still no fix. The first candidate (avahi/avahi#808) closed unmerged, the follow-up (avahi/avahi#975) is a draft last updated on 2026-10-30, the latest release is still 0.8, and the nixpkgs bump to 0.9-rc5 (NixOS/nixpkgs#588164) wouldn't fix it.
+        Not in KEV and not memory corruption, so it isn't run ahead (ADR 0029).
+        avahi-daemon is disabled from 2026-12-04 (modules/services.nix), because printing, which it was enabled for, is off; the avahi libraries stay in the closure through cups, gvfs and pipewire, but the vulnerable socket server is in the daemon.
+        Renewed to 2026-12-31 to re-check the upstream draft sooner.
         """ ;
     vex:actionStatement """
         do not give untrusted users a local account or run untrusted code on this machine; if mDNS (.local) lookups stop working, restart avahi-daemon.
@@ -653,22 +657,6 @@ triage:cups-2.4.20-unpatched
         """ ;
     vex:actionStatement """
         do not re-enable services.printing until a fixed CUPS lands, and do not run cupsd or open IPP (port 631) in the meantime.
-        """ ;
-    rdfs:seeAlso <https://github.com/huwd/declarative_laptop/issues/17> .
-
-triage:dhcpcd-10.3.2
-    a triage:Statement ;
-    vex:product <pkg:nix/dhcpcd@10.3.2> ;
-    vex:vulnerability nvd:CVE-2026-56113 , nvd:CVE-2026-56114 , nvd:CVE-2026-56116 , nvd:CVE-2026-56117 ;
-    vex:status "affected" ;
-    triage:until "2026-12-20"^^xsd:date ;
-    vex:statusNotes """
-        Fixes land after 10.3.2. dhcpcd is in the closure only as a NetworkManager dependency; the dhcpcd service is inactive and NetworkManager uses its internal DHCP client, so neither the same-link DHCPv6/RA bugs nor the control-socket bug are reachable.
-        Re-checked on 2026-11-22: nixpkgs still ships 10.3.2 with no patches.
-        Renewed for four weeks because the code isn't reachable.
-        """ ;
-    vex:actionStatement """
-        do not enable networking.dhcpcd or switch NetworkManager's DHCP client to dhcpcd until a fixed release lands.
         """ ;
     rdfs:seeAlso <https://github.com/huwd/declarative_laptop/issues/17> .
 
