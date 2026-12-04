@@ -98,7 +98,8 @@ CI covers only the Framework, the laptop in daily use ([0021](docs/decisions/002
 An advisory grype scan runs alongside it, to cover packages vulnix cannot match, such as the kernel and Chrome ([0019](docs/decisions/0019-add-advisory-grype-scan.md)).
 Its findings appear in a comment but never fail the build.
 A nightly scan of `main` opens an issue for the Framework when it has new findings, because new CVEs can fail a pull request that did not cause them.
-CI also attempts an nvd package diff when it can fetch the baseline closure, with reports in PR comments when permissions allow.
+Each build of `main` caches the package names and versions in its closure.
+The build for a pull request compares its own closure with that list, using `ci/package-diff.py`, and posts the version changes, additions and removals in a comment.
 
 ## Guides
 

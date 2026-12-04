@@ -356,50 +356,54 @@ jobs:
               });
             }
 
-      - name: Restore last main closure path
+      # main caches the names of its closure's store paths, not the closure:
+      # most of a NixOS closure is built from this flake and is in no binary
+      # cache, so a PR runner can't fetch main's closure to diff against it
+      # (#165). Comparing names needs nothing from the store.
+      - name: Restore main's package list
         id: cache
         if: github.event_name == 'pull_request'
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:
-          path: .main-closure
+          path: .main-packages.txt
           # Cache keys are immutable, so main saves one entry per commit.
           # Prefer the PR's exact base; fall back to the newest main build.
-          key: main-closure-${{ matrix.host }}-${{ github.event.pull_request.base.sha }}
-          restore-keys: main-closure-${{ matrix.host }}-
+          key: main-packages-${{ matrix.host }}-${{ github.event.pull_request.base.sha }}
+          restore-keys: main-packages-${{ matrix.host }}-
 
-      - name: Generate nvd diff
+      - name: Generate package diff
         if: github.event_name == 'pull_request' && steps.cache.outputs.cache-matched-key != ''
         env:
           CURR: ${{ steps.build.outputs.closure }}
         run: |
-          PREV=$(cat .main-closure)
-          # The baseline was built on another runner. If it contains paths
-          # cache.nixos.org can't provide (unfree packages built in CI), it
-          # can't be realised here -- say so rather than report "no changes".
-          # Dry-run first so an unfetchable baseline fails fast instead of
-          # after downloading the rest of it.
-          if ! nix-store --realise --dry-run "$PREV" 2>&1 | grep -q "don't know how to build" \
-             && nix-store --realise "$PREV" > /dev/null 2>&1; then
-            nix run --inputs-from . nixpkgs#nvd -- diff "$PREV" "$CURR" > nvd-diff.txt
-          else
-            echo "Diff unavailable: baseline $PREV could not be fetched on this runner." > nvd-diff.txt
-          fi
+          nix-store -qR "$CURR" | sed 's|^/nix/store/[^-]*-||' | sort > packages.txt
+          python3 -I ci/package-diff.py .main-packages.txt packages.txt > package-diff.txt
+          cat package-diff.txt
 
       - name: Post diff as PR comment
         if: github.event_name == 'pull_request' && steps.cache.outputs.cache-matched-key != ''
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3  # v9.0.0
         env:
           HOST: ${{ matrix.host }}
+          MATCHED_KEY: ${{ steps.cache.outputs.cache-matched-key }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         with:
           script: |
             const fs = require('fs');
             const host = process.env.HOST;
-            const diff = fs.existsSync('nvd-diff.txt')
-              ? fs.readFileSync('nvd-diff.txt', 'utf8').trim()
-              : '';
-            const body = diff
-              ? `## 📦 Package diff (${host})\n\`\`\`\n${diff}\n\`\`\``
-              : `## 📦 Package diff (${host})\nNo package changes.`;
+            const baseline = process.env.MATCHED_KEY.split('-').pop();
+            const note = baseline === process.env.BASE_SHA
+              ? `Compared with \`main\` at ${baseline}, this pull request's base.`
+              : `Compared with \`main\` at ${baseline}, the newest build CI has, because this pull request's base (${process.env.BASE_SHA}) has none.`;
+            // GitHub rejects comments over 65,536 characters; a nixpkgs bump
+            // can come close. The job log always has the whole report.
+            const limit = 60000;
+            let diff = fs.readFileSync('package-diff.txt', 'utf8').trim();
+            if (diff.length > limit) {
+              diff = diff.slice(0, diff.lastIndexOf('\n', limit))
+                + '\n…\n(truncated: the "Generate package diff" step in the job log has the whole report)';
+            }
+            const body = `## 📦 Package diff (${host})\n${note}\n\`\`\`\n${diff}\n\`\`\``;
 
             const comments = await github.paginate(github.rest.issues.listComments, {
               issue_number: context.issue.number,
@@ -425,15 +429,17 @@ jobs:
 
       # Saved before vulnix is enforced, so a CVE finding on main doesn't
       # also leave PRs diffing against a stale baseline.
-      - name: Cache closure path (main only)
+      - name: List closure packages (main only)
         if: github.ref == 'refs/heads/main'
-        run: echo "${{ steps.build.outputs.closure }}" > .main-closure
+        env:
+          CLOSURE: ${{ steps.build.outputs.closure }}
+        run: nix-store -qR "$CLOSURE" | sed 's|^/nix/store/[^-]*-||' | sort > .main-packages.txt
 
       - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         if: github.ref == 'refs/heads/main'
         with:
-          path: .main-closure
-          key: main-closure-${{ matrix.host }}-${{ github.sha }}
+          path: .main-packages.txt
+          key: main-packages-${{ matrix.host }}-${{ github.sha }}
 
       - name: Enforce vulnix result
         if: steps.vulnix.outputs['exit-code'] != '0'
