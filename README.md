@@ -106,7 +106,8 @@ The build for a pull request compares its own closure with that list, using `ci/
 
 - [docs/install.md](docs/install.md): install a host from a USB drive
 - [docs/setup.md](docs/setup.md): first-boot checklist
-- [docs/operations.md](docs/operations.md): roll back, list generations, and check an earlier configuration for vulnerabilities
+- [docs/changing-the-configuration.md](docs/changing-the-configuration.md): add a package, configure a program, find where a setting lives, and run a package ahead of `nixos-unstable`
+- [docs/operations.md](docs/operations.md): roll back, list generations, manage dev secrets, sign off an agent's commits, check an earlier configuration for vulnerabilities, and bring the Dell up to date
 - [docs/vulnerability-scans.md](docs/vulnerability-scans.md): read the vulnix and grype comments on a pull request
 - [docs/vulnerability-triage.md](docs/vulnerability-triage.md): record a triage decision about a CVE
 - [docs/local-llm.md](docs/local-llm.md): run local language models on `framework-13`

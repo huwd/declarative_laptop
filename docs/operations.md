@@ -2,6 +2,7 @@
 
 Commands for the day-to-day tasks that the other guides don't cover: rolling back, listing generations, checking an earlier configuration for a vulnerability, and bringing the Dell up to date before using it.
 [The README](../README.md) covers applying and updating the configuration.
+[Changing the configuration](changing-the-configuration.md) covers routine changes, such as adding a package or configuring a program.
 
 ## Roll back
 
