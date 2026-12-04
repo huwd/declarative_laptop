@@ -101,6 +101,22 @@ jobs:
 
       - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877  # v32.1.0
 
+      # Read from the public declarative-laptop Cachix cache, which holds
+      # the CACHED_PACKAGES below once any run has built them (ADR 0028).
+      # skipPush stops the action pushing every build result: most are
+      # unfree vendor binaries that a public cache must not redistribute.
+      # The "Push cached packages to Cachix" step pushes only the listed ones.
+      # The laptops never use this cache (ADR 0005).
+      # installCommand takes cachix from the flake's nixpkgs, like every other
+      # tool here (ADR 0008); the action's default installs an unpinned
+      # build from cachix.org.
+      - name: Use the Cachix cache
+        uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866  # v17
+        with:
+          name: declarative-laptop
+          skipPush: true
+          installCommand: nix profile install --inputs-from . nixpkgs#cachix
+
       # Packages that are slow to build and never on cache.nixos.org
       # (unfree, so Hydra skips them) are cached as one Actions cache
       # entry, keyed by their exact output paths. Only those in this
@@ -157,6 +173,23 @@ jobs:
             .#nixosConfigurations.${{ matrix.host }}.config.system.build.toplevel \
             --no-link --print-out-paths)
           echo "closure=$CLOSURE" >> "$GITHUB_OUTPUT"
+
+      # Push the CACHED_PACKAGES outputs and their closure, so the next run
+      # on any branch substitutes them instead of building. Cachix skips
+      # paths cache.nixos.org already has. Runs from forks get no secrets,
+      # so they only read. Dependabot runs read the token from Dependabot's
+      # own secrets. Only list a package here if its licence allows binary
+      # redistribution, because the cache is public (ADR 0028).
+      - name: Push cached packages to Cachix
+        if: steps.pkgs.outputs.key != ''
+        env:
+          CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
+        run: |
+          if [ -z "$CACHIX_AUTH_TOKEN" ]; then
+            echo "No CACHIX_AUTH_TOKEN in this run (a fork, or the secret is missing); not pushing"
+            exit 0
+          fi
+          xargs -a "$RUNNER_TEMP/cached-outputs" cachix push declarative-laptop
 
       # main and pull requests both write the package cache. GitHub scopes a
       # PR's entry to that PR, so it never reaches main or another PR: main
