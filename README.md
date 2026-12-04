@@ -71,6 +71,7 @@ just diff        compare built closure against running system
 just update      update all flake inputs
 just fix         auto-format and lint-fix .nix files
 just docs-prose  check Markdown spelling and style (local only)
+just ci-times    show how long the slow steps of recent CI builds took
 ```
 
 ## Updating inputs
