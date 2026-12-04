@@ -42,7 +42,7 @@ On 22 November this took about ten seconds with a warm cache.
 
 ### Compare grype's fixed version with the pinned version only
 
-This needs no extra evaluation, but it can't tell "Nixpkgs has the fix" from "Nixpkgs doesn't yet".
+This needs no extra evaluation, but it can't tell “Nixpkgs has the fix” from “Nixpkgs doesn't yet”.
 That's the distinction the maintainer asked for.
 
 ### Check Nixpkgs master instead of nixos-unstable

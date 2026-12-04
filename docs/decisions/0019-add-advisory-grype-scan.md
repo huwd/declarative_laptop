@@ -16,7 +16,7 @@ Once its findings for the packages vulnix misses are triaged, grype becomes a ga
 
 ## Context
 
-[0006](0006-enforce-vulnix-in-ci.md) adopted vulnix without comparing alternative scanners, and named "missed findings" as a reason to reconsider it.
+[0006](0006-enforce-vulnix-in-ci.md) adopted vulnix without comparing alternative scanners, and named “missed findings” as a reason to reconsider it.
 It covers every Nix package in the closure, so the kernel and Chrome have always been in scope.
 
 On 16 November 2026 a spike compared vulnix 1.12.5 with grype 0.120.0 on the running `framework-13` system.
@@ -49,7 +49,7 @@ The differences fall into three groups:
 
 The spike also found that sbomnix records the security patches Nixpkgs applies.
 Its CycloneDX output lists, for each package, the CVEs its patches fix: 68 CVEs across 31 packages.
-Converting that list into an OpenVEX document, a standard format for statements such as "this package is not affected by this CVE", removed 72 of grype's matches, including all 14 for `unzip`.
+Converting that list into an OpenVEX document, a standard format for statements such as “this package is not affected by this CVE”, removed 72 of grype's matches, including all 14 for `unzip`.
 The same list covers 15 of vulnix's findings that `vulnix.toml` currently whitelists by hand as already patched.
 
 ## Options considered
@@ -104,7 +104,7 @@ A `not_affected` statement gives a justification and an impact statement, and an
 
 A CVE in KEV is being exploited in the wild, so a triage decision made before it joined KEV needs a fresh look.
 The KEV check flags open grype findings in KEV, triage entries for a KEV CVE whose justification does not mention KEV, and accepted risks whose `until` date runs past KEV's due date.
-Each flag appears at the top of the comment and as a "CISA KEV" warning on the workflow run, but it does not fail the job.
+Each flag appears at the top of the comment and as a “CISA KEV” warning on the workflow run, but it does not fail the job.
 A first run on 17 November 2026 flagged the `ruby` whitelist entry for CVE-2026-97229, whose reasoning Ruby's own advisory had overtaken ([#126](https://github.com/huwd/declarative_laptop/pull/126)).
 
 By 2027-01-16, grype becomes a gate for the packages vulnix cannot match, starting with the kernel and Chrome, or a new record explains why not.
@@ -119,6 +119,6 @@ By 2027-01-16, grype becomes a gate for the packages vulnix cannot match, starti
 - Triage now lives in two places, `vulnix.toml` and `openvex.json`, in two formats.
   OpenVEX has no expiry date, so the `until` rule from [0006](0006-enforce-vulnix-in-ci.md) cannot apply to `openvex.json` yet.
   Choosing which tool is primary, whether one triage file can serve both, and how expiry works are left to a later record, after a period of observation.
-- The patch list from sbomnix could also replace the "already patched" entries in `vulnix.toml`, but vulnix cannot read OpenVEX.
+- The patch list from sbomnix could also replace the “already patched” entries in `vulnix.toml`, but vulnix cannot read OpenVEX.
   That is part of the same later decision.
 - The nightly scan from [0015](0015-scan-main-for-new-vulnerabilities-on-a-schedule.md) still runs vulnix only.

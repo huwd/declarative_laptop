@@ -79,7 +79,7 @@ The installation guide and host configuration specify the partition sizes, mount
 - Every boot needs the passphrase typed in.
 - The layout supports independent snapshots of `@home`, but the configuration includes no automated snapshot tool.
   The layout enables snapshots; it does not provide a snapshot schedule or backups.
-- Without Secure Boot, someone with physical access could tamper with the unencrypted boot partition (an "evil maid" attack).
+- Without Secure Boot, someone with physical access could tamper with the unencrypted boot partition (an “evil maid” attack).
   [lanzaboote](https://github.com/nix-community/lanzaboote) is a possible route to Secure Boot, which could reduce boot-tampering risks when configured appropriately.
   Adopting it would need a separate decision.
 - Changing the filesystem or partition layout requires a disruptive migration or reinstall.

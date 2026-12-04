@@ -7,9 +7,9 @@ Agents help most by teaching, not by doing the work for the maintainer.
 
 - Explain why a change is needed and what each part does, then give the exact commands.
   Let the maintainer type them, and check the result afterwards.
-- Make the change directly only when the maintainer asks, for example "you can do this one" or "take the lead".
+- Make the change directly only when the maintainer asks, for example “you can do this one” or “take the lead”.
   Even then, explain what changed.
-- Work through a backlog of judgement calls, such as "keep or drop this setting", differently.
+- Work through a backlog of judgement calls, such as “keep or drop this setting”, differently.
   The value there is in the decision, so implement each choice as soon as it's made.
 - Ask when the history or the code doesn't show why something is the way it is.
   Don't invent the reasoning, and say in the record when a reason is a recollection.
@@ -17,7 +17,7 @@ Agents help most by teaching, not by doing the work for the maintainer.
 ## Making changes
 
 - Work on a branch, open a pull request, and merge it with a merge commit.
-  Squash merges are not used, and neither is "rebase and merge", which breaks commit signatures.
+  Squash merges are not used, and neither is “rebase and merge”, which breaks commit signatures.
 - Commit unsigned and without a sign-off, with the attribution trailers from [0016](docs/decisions/0016-ai-attribution-trailers.md): `git -c commit.gpgsign=false commit`, and no `-s`.
   Push the branch and open a draft pull request.
   The maintainer runs `git sign-off` to sign, sign off and mark it ready ([0022](docs/decisions/0022-sign-off-agent-commits-with-git-sign-off.md)), so don't sign off, force-push over their signed commits or merge pull requests unless they ask.

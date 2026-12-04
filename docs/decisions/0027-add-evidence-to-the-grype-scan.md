@@ -29,10 +29,10 @@ Other evidence only informs: it shows in the comment and produces draft statemen
 
 An SBOM records what is in the closure: each package's name, version, CPE and purl.
 Whether a package is vulnerable comes from the scanner's database.
-For Debian, Alpine or Red Hat systems, grype matches against the security feed of the distribution, which records fixed versions, backported patches and "not affected" decisions.
+For Debian, Alpine or Red Hat systems, grype matches against the security feed of the distribution, which records fixed versions, backported patches and “not affected” decisions.
 NixOS has no such feed in grype's database.
 Every one of the 408 findings came from grype's `nvd:cpe` namespace, which matches CPE ranges from NVD.
-Those ranges often name no fixed version: 99 of the ffmpeg records say only "through 9.0.2", and 61 of the kernel records have no version range at all.
+Those ranges often name no fixed version: 99 of the ffmpeg records say only “through 9.0.2”, and 61 of the kernel records have no version range at all.
 
 sbomnix adds one security fact to the SBOM: the patches Nixpkgs applies that name a CVE.
 Only 32 of 2,143 components have any.

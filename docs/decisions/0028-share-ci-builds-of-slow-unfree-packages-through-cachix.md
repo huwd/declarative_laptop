@@ -18,7 +18,7 @@ The laptops don't use the cache: they still build their own systems, so the cach
 The framework-13 build job took 10–15 minutes.
 Measured on the build of #163 on 2026-12-04, about 5 of those minutes went on building `open-webui` 0.13.4 from source; the rest went on downloads from cache.nixos.org and the vulnix and grype scans, which a binary cache can't shorten.
 
-Commit 7550466 cached `open-webui` as one Actions cache entry, written only by `main`, so that "a PR can't poison what main or other PRs import".
+Commit 7550466 cached `open-webui` as one Actions cache entry, written only by `main`, so that “a PR can't poison what main or other PRs import”.
 The entry is keyed by the package's output paths, which change with every nixpkgs bump, so the pull request that brings the bump always missed.
 On 2026-12-04, #163 built it three times and #167, stacked on it, twice more.
 [#172](https://github.com/huwd/declarative_laptop/pull/172) lets a pull request reuse its own build on later runs, but GitHub doesn't let the entries one pull request writes reach another pull request, or `main`.
@@ -26,7 +26,7 @@ On 2026-12-04, #163 built it three times and #167, stacked on it, twice more.
 Of the 2,370 paths in the closure, 243 (4.1 GiB) are not on cache.nixos.org.
 Most are unfree vendor binaries (VS Code, Chrome, Discord, Spotify, claude-code) that CI only repacks.
 `open-webui` is also unfree in nixpkgs, under the Open WebUI License.
-That licence permits redistribution in binary form, provided the copyright notice is reproduced and the "Open WebUI" branding isn't altered.
+That licence permits redistribution in binary form, provided the copyright notice is reproduced and the “Open WebUI” branding isn't altered.
 The nixpkgs build is unmodified, and its output includes the licence at `lib/python3.14/site-packages/open_webui-0.13.4.dist-info/licenses/LICENSE`.
 
 ## Options considered

@@ -28,7 +28,7 @@ Both are localhost-only — nothing here is reachable from the network.
 ## GPU acceleration
 
 Set `services.ollama.environmentVariables.OLLAMA_IGPU_ENABLE = "1"` — Ollama drops integrated GPUs by default.
-Checked on 0.34.2 and again on 0.40.3 (2026-10-16): without the variable, Ollama logs "dropping integrated GPU" and runs on the CPU.
+Checked on 0.34.2 and again on 0.40.3 (2026-10-16): without the variable, Ollama logs “dropping integrated GPU” and runs on the CPU.
 Confirm it's actually using the GPU (not falling back to CPU) via:
 
 ```bash
@@ -82,7 +82,7 @@ source /etc/set-environment
 
 **Known quirk**: tool-calling works (verified directly against Ollama's `/v1/chat/completions` endpoint — it returns proper structured `tool_calls`), but opencode's full multi-tool schema occasionally causes this model to emit a tool call as literal text instead of actually invoking it, rather than failing outright.
 Observed roughly 1 in 3 attempts in testing.
-If a task seems to "describe" an action instead of doing it, try running the same prompt again.
+If a task seems to “describe” an action instead of doing it, try running the same prompt again.
 
 ## Measured performance
 

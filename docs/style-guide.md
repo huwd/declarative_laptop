@@ -9,9 +9,9 @@ Follow the [GOV.UK style guide](https://www.gov.uk/guidance/style-guide) and its
 In short:
 
 - use plain English: short sentences, common words, the point first
-- write to the reader as "you"
+- write to the reader as “you”
 - use sentence case for headings
-- use descriptive link text, never "click here"
+- use descriptive link text, never “click here”
 
 This page only records where this repository adds to or differs from that standard.
 
@@ -45,9 +45,9 @@ Use these terms consistently and with these meanings.
 | `flake.lock` | The committed file pinning every flake input to an exact revision |
 | derivation | A build recipe that Nix evaluates and realises into a store path |
 | store path | An immutable path under `/nix/store` |
-| closure | A store path plus everything it depends on; "the system closure" is the whole built system |
+| closure | A store path plus everything it depends on; “the system closure” is the whole built system |
 | generation | One numbered, bootable system (or Home Manager) configuration; switching creates a new one |
-| rebuild, apply | Build the configuration and switch to it (`just apply`); prefer "apply" when talking about this repository's workflow |
+| rebuild, apply | Build the configuration and switch to it (`just apply`); prefer “apply” when talking about this repository's workflow |
 
 ## Markdown
 
@@ -57,7 +57,8 @@ Use these terms consistently and with these meanings.
   Separate paragraphs with a blank line.
   Use editor soft wrapping for long sentences; do not insert line breaks to meet a fixed width.
 - Don't align table pipes; alignment is optional and only makes diffs noisier.
-- Repeat a heading only under different parents, such as an "Experiments" section in each phase of a plan.
+- Use curly double quotes, “like this”, around quoted words in prose. Straight quotes stay in code, commands and file contents, where the program needs them, and as the inch mark in `13.5"`. Apostrophes and single quotes stay straight.
+- Repeat a heading only under different parents, such as an “Experiments” section in each phase of a plan.
 
 ## Decision records
 

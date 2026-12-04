@@ -33,11 +33,11 @@ The investigation identified authentication failures in the FlakeHub/Magic Nix C
 
 A shared configuration change builds both hosts; a change confined to one host's configuration builds that host.
 Documentation-only changes skip both builds.
-The "Detect affected hosts" job in [build.yml](../../.github/workflows/build.yml) implements these rules ([#26](https://github.com/huwd/declarative_laptop/pull/26)).
+The “Detect affected hosts” job in [build.yml](../../.github/workflows/build.yml) implements these rules ([#26](https://github.com/huwd/declarative_laptop/pull/26)).
 Unknown shared paths trigger both hosts, so new configuration files receive build checks by default.
 CI scans each built closure ([0006](0006-enforce-vulnix-in-ci.md)).
 CI also attempts an nvd package diff against a cached `main` baseline when that baseline is available.
-A single "Build result" check reports for whichever hosts ran, allowing the ruleset to require it even when the workflow skips hosts.
+A single “Build result” check reports for whichever hosts ran, allowing the ruleset to require it even when the workflow skips hosts.
 
 ### Evaluation only
 
@@ -78,7 +78,7 @@ The workflow does not publish system closures for the laptops to deploy.
 - A successful host build provides evidence that its system closure built for the tested revision.
   It does not establish runtime behaviour or hardware compatibility.
 - Each affected host adds CI time, which varies with the changes and available cached packages.
-- Required checks include "Build result", not the per-host jobs, because the matrix skips unaffected hosts.
+- Required checks include “Build result”, not the per-host jobs, because the matrix skips unaffected hosts.
 - The affected-host rules need updating when the repository gains new kinds of file that cannot affect a build, such as the documentation tooling from [#52](https://github.com/huwd/declarative_laptop/issues/52).
 - Adding a host means adding it to the detection step in [build.yml](../../.github/workflows/build.yml).
 - Automated VM boot tests were an early idea, but are not a current goal.

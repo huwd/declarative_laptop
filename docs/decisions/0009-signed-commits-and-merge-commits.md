@@ -30,7 +30,7 @@ A valid signature identifies the signing key, but does not prove that the mainta
 #### SSH signing through the Bitwarden agent (chosen)
 
 The private key lives in the Bitwarden vault.
-The desktop app acts as the SSH agent, replacing GNOME's agent.
+The desktop app acts as the SSH agent, replacing the agent that GNOME provides.
 The intended authorisation setting requires approval for every key use, including local signing and SSH authentication to GitHub.
 The [Bitwarden SSH agent documentation](https://bitwarden.com/help/ssh-agent/) explains its authorisation settings and Git integration.
 
