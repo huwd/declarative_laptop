@@ -107,11 +107,15 @@ jobs:
       # unfree vendor binaries that a public cache must not redistribute.
       # The "Push cached packages to Cachix" step pushes only the listed ones.
       # The laptops never use this cache (ADR 0005).
+      # installCommand takes cachix from the flake's nixpkgs, like every other
+      # tool here (ADR 0008); the action's default installs an unpinned
+      # build from cachix.org.
       - name: Use the Cachix cache
         uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866  # v17
         with:
           name: declarative-laptop
           skipPush: true
+          installCommand: nix profile install --inputs-from . nixpkgs#cachix
 
       # Packages that are slow to build and never on cache.nixos.org
       # (unfree, so Hydra skips them) are cached as one Actions cache
@@ -185,8 +189,7 @@ jobs:
             echo "No CACHIX_AUTH_TOKEN in this run (a fork, or the secret is missing); not pushing"
             exit 0
           fi
-          xargs -a "$RUNNER_TEMP/cached-outputs" \
-            nix run --inputs-from . nixpkgs#cachix -- push declarative-laptop
+          xargs -a "$RUNNER_TEMP/cached-outputs" cachix push declarative-laptop
 
       # Only main writes the package cache: PR-scoped entries are invisible
       # to other branches anyway, and main is the only writer PRs trust.
