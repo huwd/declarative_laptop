@@ -101,6 +101,7 @@ Its findings appear in a comment but never fail the build.
 A nightly scan of `main` opens an issue for the Framework when it has new findings, because new CVEs can fail a pull request that did not cause them.
 Each build of `main` caches the package names and versions in its closure.
 The build for a pull request compares its own closure with that list, using `ci/package-diff.py`, and posts the version changes, additions and removals in a comment.
+A pull request whose files are unchanged since a passing build that day, as after `git sign-off`, reuses that result instead of building again ([0030](docs/decisions/0030-reuse-a-passing-build-when-only-commit-metadata-changes.md)).
 
 ## Guides
 

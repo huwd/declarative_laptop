@@ -23,8 +23,14 @@ jobs:
   changes:
     name: Detect affected hosts
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # Lists this PR's cache entries, to find a passing build of the same
+      # tree (see "Skip hosts that already passed on this tree").
+      actions: read
     outputs:
-      hosts: ${{ steps.hosts.outputs.hosts }}
+      # The reuse step's list when it ran, otherwise every affected host.
+      hosts: ${{ steps.reuse.outputs.hosts || steps.hosts.outputs.hosts }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -77,6 +83,41 @@ jobs:
           done
 
           json=$(to_json "${hosts[@]}")
+          echo "Affected: $json"
+          echo "hosts=$json" >> "$GITHUB_OUTPUT"
+
+      # git sign-off rewrites commits to sign them, which changes every
+      # commit hash but not a single file, so the same closure would be
+      # built and scanned again. A build that passes saves a marker keyed by
+      # host, the tree hash of the merge commit CI checked out, and the UTC
+      # date. A later run of the same PR with the same tree on the same day
+      # skips that host. Any file change, or main moving on, changes the
+      # tree. The date limits reuse to the day the scans ran, so a triage
+      # acceptance that expires overnight still fails. A re-run (attempt 2
+      # or later) always builds, and pushes to main always build: GitHub
+      # doesn't let main read a PR's cache entries.
+      - name: Skip hosts that already passed on this tree
+        id: reuse
+        if: github.event_name == 'pull_request' && github.run_attempt == 1
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_REF: refs/pull/${{ github.event.pull_request.number }}/merge
+          AFFECTED: ${{ steps.hosts.outputs.hosts }}
+        run: |
+          tree=$(git rev-parse 'HEAD^{tree}')
+          today=$(date -u +%F)
+          remaining=()
+          for host in $(jq -r '.[]' <<< "$AFFECTED"); do
+            key="build-pass-$host-$tree-$today"
+            found=$(gh cache list --repo "$REPO" --ref "$PR_REF" --key "$key" --json key --jq "map(select(.key == \"$key\")) | length")
+            if [ "$found" -gt 0 ]; then
+              echo "Skipping $host: it passed on tree $tree today"
+            else
+              remaining+=("$host")
+            fi
+          done
+          json=$(printf '%s\n' "${remaining[@]}" | jq -R . | jq -sc 'map(select(length>0))')
           echo "Building: $json"
           echo "hosts=$json" >> "$GITHUB_OUTPUT"
 
@@ -484,6 +525,27 @@ jobs:
         run: |
           echo "vulnix reported findings or failed with exit code ${VULNIX_EXIT_CODE}"
           exit "${VULNIX_EXIT_CODE}"
+
+      # Every step above passed, so record it for "Skip hosts that already
+      # passed on this tree". Steps only run after earlier ones succeed, so
+      # a failed build or vulnix finding never saves a marker.
+      - name: Record a passing build of this tree
+        id: pass
+        if: github.event_name == 'pull_request'
+        env:
+          HOST: ${{ matrix.host }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/build-pass"
+          echo "$RUN_URL" > "$RUNNER_TEMP/build-pass/run"
+          echo "key=build-pass-$HOST-$(git rev-parse 'HEAD^{tree}')-$(date -u +%F)" >> "$GITHUB_OUTPUT"
+
+      - name: Save the passing build marker
+        if: steps.pass.outputs.key != ''
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: ${{ runner.temp }}/build-pass
+          key: ${{ steps.pass.outputs.key }}
 
   # One check that always reports, for the main ruleset to require. The
   # per-host jobs only exist for hosts a PR affects, so requiring them

@@ -88,3 +88,4 @@ Editorial improvements can include clearer wording, typo corrections and link fi
 | [0027](0027-add-evidence-to-the-grype-scan.md) | Give grype the package identities it needs, and add evidence that settles findings with no fix information | Accepted |
 | [0028](0028-share-ci-builds-of-slow-unfree-packages-through-cachix.md) | Share CI builds of slow unfree packages through a public Cachix cache | Accepted |
 | [0029](0029-run-leaf-packages-ahead-of-nixos-unstable-not-libraries.md) | Run leaf packages ahead of nixos-unstable when there's a reason, and not libraries | Accepted |
+| [0030](0030-reuse-a-passing-build-when-only-commit-metadata-changes.md) | Reuse a passing build when only commit metadata changes | Accepted |
