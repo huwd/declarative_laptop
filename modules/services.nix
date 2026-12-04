@@ -22,14 +22,13 @@ _: {
     # ── Bluetooth ─────────────────────────────────────────────────────────────
     blueman.enable = true; # GUI Bluetooth manager
 
-    # Network printer discovery — restricted to the local interface only.
-    # openFirewall = false avoids exposing mDNS on public wifi networks.
-    # If network printing stops working, check the firewall first.
-    avahi = {
-      enable = true;
-      nssmdns4 = true;
-      openFirewall = false;
-    };
+    # mDNS (avahi) is off. It was enabled for network printer discovery, but
+    # printing is off too, and the daemon carries an unfixed local DoS
+    # (CVE-2025-59529, issue #182). Turning it off loses .local name lookups
+    # and network discovery in Files. If they're needed again, re-enable it
+    # with nssmdns4 = true and openFirewall = false, which keeps mDNS off
+    # public Wi-Fi networks.
+    avahi.enable = false;
 
     # ── Firmware updates (LVFS) ──────────────────────────────────────────────
     # Run `sudo fwupdmgr update` to apply; Framework releases BIOS/EC updates here
