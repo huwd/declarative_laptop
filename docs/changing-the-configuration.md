@@ -146,27 +146,27 @@ In short: override a leaf package, one that nothing else depends on, when there'
    ```
 
    It prints the hash as `sha256-...`.
-3. Define the override in a `let` block at the top of the module that installs the package, as `modules/development/default.nix` does for `docker-sbx`:
+3. Define the override in a `let` block at the top of the module that installs the package, wrapped in `aheadOf` from `lib/ahead-of.nix`, as `modules/development/default.nix` does for `docker-sbx`:
 
    ```nix
    { pkgs, ... }:
    let
-     # Remove once nixpkgs ships 0.55.0 or later; tracked in issue #164.
-     docker-sbx =
-       pkgs.lib.warnIf (pkgs.lib.versionAtLeast pkgs.docker-sbx.version "0.55.0")
-         "nixpkgs now ships docker-sbx ${pkgs.docker-sbx.version}: remove the override (issue #164)"
-         (
-           pkgs.docker-sbx.overrideAttrs (_: rec {
-             version = "0.55.0";
-             src = pkgs.fetchurl {
-               url = "https://github.com/docker/sbx-releases/releases/download/v${version}/DockerSandboxes-linux-amd64.tar.gz";
-               hash = "sha256-grpQDg2hwTm87wd/FqMYQOBLGaDinjLeULD8jlX87AQ=";
-             };
-           })
-         );
+     aheadOf = import ../../lib/ahead-of.nix { inherit (pkgs) lib; };
+
+     docker-sbx = aheadOf pkgs.docker-sbx "0.55.0" "issue #164" (
+       pkgs.docker-sbx.overrideAttrs (_: rec {
+         version = "0.55.0";
+         src = pkgs.fetchurl {
+           url = "https://github.com/docker/sbx-releases/releases/download/v${version}/DockerSandboxes-linux-amd64.tar.gz";
+           hash = "sha256-grpQDg2hwTm87wd/FqMYQOBLGaDinjLeULD8jlX87AQ=";
+         };
+       })
+     );
    in
    ```
 
+   `aheadOf` takes the Nixpkgs package, the version you're running ahead to, the issue that tracks the override, and the override itself.
+   It returns the override while Nixpkgs is older than that version.
    The `let` binding takes precedence over the package of the same name in `with pkgs;`, so the list entry stays `docker-sbx`.
 4. Run `just build` and check the program reports the new version.
 
@@ -175,8 +175,9 @@ If the new version also needs new dependencies, patches or build flags, compare 
 
 ### Remove the override
 
-When Nixpkgs catches up, evaluation prints the `warnIf` message, for example during `just check` after `just update`.
-Delete the override, change the list entry back, and close the issue.
+When Nixpkgs ships the version or a later one, `aheadOf` fails evaluation with a message naming the package and the issue.
+That stops `just check`, CI and `just apply`, so the first sign is usually CI failing on the pull request that updates Nixpkgs.
+In that pull request, delete the override and the `aheadOf` call, and close the issue.
 An override left in place pins the package to an older version than Nixpkgs ships.
 
 ### When a library has a vulnerability

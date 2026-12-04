@@ -1,21 +1,19 @@
 { pkgs, ... }:
 let
+  aheadOf = import ../../lib/ahead-of.nix { inherit (pkgs) lib; };
+
   # docker-sbx 0.55.0 is on nixpkgs master (NixOS/nixpkgs#596595) but not yet
   # in nixos-unstable. Only the version and hash differ from 0.54.0.
-  # Remove this once nixpkgs ships 0.55.0 or later — the warning below says
-  # when. Tracked in https://github.com/huwd/declarative_laptop/issues/164
-  docker-sbx =
-    pkgs.lib.warnIf (pkgs.lib.versionAtLeast pkgs.docker-sbx.version "0.55.0")
-      "nixpkgs now ships docker-sbx ${pkgs.docker-sbx.version}: remove the override in modules/development/default.nix (issue #164)"
-      (
-        pkgs.docker-sbx.overrideAttrs (_: rec {
-          version = "0.55.0";
-          src = pkgs.fetchurl {
-            url = "https://github.com/docker/sbx-releases/releases/download/v${version}/DockerSandboxes-linux-amd64.tar.gz";
-            hash = "sha256-grpQDg2hwTm87wd/FqMYQOBLGaDinjLeULD8jlX87AQ=";
-          };
-        })
-      );
+  # aheadOf fails evaluation once nixpkgs ships 0.55.0 or later.
+  docker-sbx = aheadOf pkgs.docker-sbx "0.55.0" "issue #164" (
+    pkgs.docker-sbx.overrideAttrs (_: rec {
+      version = "0.55.0";
+      src = pkgs.fetchurl {
+        url = "https://github.com/docker/sbx-releases/releases/download/v${version}/DockerSandboxes-linux-amd64.tar.gz";
+        hash = "sha256-grpQDg2hwTm87wd/FqMYQOBLGaDinjLeULD8jlX87AQ=";
+      };
+    })
+  );
 in
 {
   # ── Generic Linux binary compat ──────────────────────────────────────────────
