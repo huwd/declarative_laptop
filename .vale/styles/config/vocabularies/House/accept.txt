@@ -50,9 +50,11 @@ Flatpak
 (?i)fzf
 (?i)gdisk
 Gitleaks
+glibc
 Goodix
 GPUs
 (?i)grype
+GStreamer
 Guix
 (?i)hostnames?
 (?i)hotplug
