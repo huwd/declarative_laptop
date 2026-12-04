@@ -66,7 +66,7 @@ The config implements:
 **Zero-days.** vulnix queries NVD.
 A vulnerability not yet assigned a CVE is invisible to it by definition.
 The published software manifest gives an adversary the information to weaponise a zero-day before it becomes a CVE.
-No practical mitigation exists beyond minimising installed software surface, which the "per-project dev shells" approach partially addresses.
+No practical mitigation exists beyond minimising installed software surface, which the “per-project dev shells” approach partially addresses.
 
 **Pre-NVD supply chain compromise.** If an attacker compromises a package before its vulnerability appears in NVD, vulnix cannot report that vulnerability.
 Rebuilding from the same compromised inputs does not establish that the package is safe.
@@ -82,7 +82,7 @@ The configuration enables fwupd to apply firmware updates.
 
 **Configuration vulnerabilities.** vulnix scans *packages* not *configuration*.
 A service that is correctly versioned but misconfigured (unnecessarily exposed, weak permissions, insecure default) is not caught.
-The security module applies conservative defaults; there is no automated configuration audit.
+The security module applies conservative defaults, but nothing audits the configuration automatically.
 
 **Browser extensions.** Users install Firefox and Chrome extensions at runtime, outside the configured scanning.
 This is a meaningful blind spot — extensions run with broad permissions and have a poor security track record.

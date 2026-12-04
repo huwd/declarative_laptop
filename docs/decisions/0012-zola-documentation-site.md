@@ -71,4 +71,4 @@ This follows [0008](0008-ci-without-write-access.md): no workflow can commit to 
 - The deploy job is one more place where a compromised tool could publish misleading content, though not change the repository.
   The workflow pins its actions to commit SHAs, as 0008 requires.
 - Changes to the site's sources no longer build the laptops' system closures, because they can't affect them.
-- GitHub Pages must use "GitHub Actions" as its source, which only a repository administrator can set.
+- GitHub Pages must use “GitHub Actions” as its source, which only a repository administrator can set.

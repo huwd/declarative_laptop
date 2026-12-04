@@ -65,7 +65,7 @@ The CI job fails when the scanner reports findings outside `vulnix.toml` or exit
 
 Whitelist rules, from [#17](https://github.com/huwd/declarative_laptop/issues/17) and [#35](https://github.com/huwd/declarative_laptop/pull/35) and documented at the top of `vulnix.toml`:
 
-- every entry has a specific justification, not a generic "accepted"
+- every entry has a specific justification, not a generic “accepted”
 - false positives and already-patched CVEs do not need an expiry date
 - real vulnerabilities accepted as low risk get an `until` date, after which the finding fails CI again and needs a fresh assessment
 - keys that include a version stop matching after a package update, forcing a fresh assessment; keys without a version are for findings about the wrong product, which never apply

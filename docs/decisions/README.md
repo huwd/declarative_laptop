@@ -9,7 +9,7 @@ Write a record when a decision:
 
 - is costly or awkward to reverse, such as the filesystem layout or the CI model
 - chooses between real alternatives, and the losing options are worth remembering
-- would leave a future reader asking "why is it like this?"
+- would leave a future reader asking “why is it like this?”
 
 Routine changes don't need one.
 When unsure, ask whether the reasoning would otherwise only live in a closed issue or a PR description.
@@ -22,14 +22,14 @@ When unsure, ask whether the reasoning would otherwise only live in a closed iss
 3. List the options that lost and why.
    This is often the most useful part.
 4. Link the discussion.
-   Issues with an agreed "Decisions" section are this repository's proposals, so the record links to them rather than repeating the debate.
+   Issues with an agreed “Decisions” section are this repository's proposals, so the record links to them rather than repeating the debate.
 5. Add the record to the index below, then check it with `just docs-lint` and `just docs-prose`.
 
 ### Voice
 
-Name the people who made the decision in the "Decided by" line, by GitHub handle, such as @huwd.
-In records, avoid first-person pronouns ("I" and "we").
-Use concrete subjects and verbs, such as "Home Manager manages user settings" or "CI builds each affected host".
+Name the people who made the decision in the “Decided by” line, by GitHub handle, such as @huwd.
+In records, avoid first-person pronouns (“I” and “we”).
+Use concrete subjects and verbs, such as “Home Manager manages user settings” or “CI builds each affected host”.
 Anyone can propose a record, and it should read the same whoever wrote it.
 
 After writing the summary, check whether a reader could explain the choice and why it won.
@@ -51,7 +51,7 @@ Give both dates so readers can distinguish the decision date from the recording 
 | Superseded by NNNN | Replaced by a later record |
 
 Don't rewrite an accepted record when a decision changes.
-Write a new record, set the old one's status to "Superseded by" with a link, and keep the rest unchanged.
+Write a new record, set the old one's status to “Superseded by” with a link, and keep the rest unchanged.
 Editorial improvements can include clearer wording, typo corrections and link fixes, provided they preserve the decision and its reasoning.
 
 ## Index
