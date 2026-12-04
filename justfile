@@ -88,3 +88,10 @@ update:
 
 diff: build
     nix run --inputs-from . nixpkgs#nvd -- diff /run/current-system result
+
+# ── CI ──────────────────────────────────────────────────────────────────────
+
+# How long the slow steps of recent CI builds took (scripts/ci-times.py).
+# Pass a run count and, optionally, a branch: just ci-times 40 main
+ci-times limit="20" branch="":
+    nix run --inputs-from . nixpkgs#python3 -- -I scripts/ci-times.py --limit {{limit}} {{ if branch != "" { "--branch " + branch } else { "" } }}
