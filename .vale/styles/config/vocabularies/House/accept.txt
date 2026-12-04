@@ -19,6 +19,7 @@ Bitwarden
 Broadwell
 (?i)btrbk
 (?i)btrfs
+Cachix
 (?i)cd
 (?i)chezmoi
 CISA
@@ -110,9 +111,11 @@ SHAs
 Silverblue
 (?i)snapshotted
 (?i)snapshotting
+Spotify
 (?i)stateful
 Strix
 (?i)subforum
+(?i)substituters?
 (?i)subvolumes?
 (?i)sudo
 (?i)symlink
