@@ -86,3 +86,4 @@ Editorial improvements can include clearer wording, typo corrections and link fi
 | [0025](0025-keep-accepted-risks-visible-in-the-grype-scan.md) | Keep accepted risks visible in the grype scan, and compile its OpenVEX from the triage graph | Accepted |
 | [0026](0026-split-the-grype-comment-into-pinned-and-upstream.md) | Split the grype comment into Pinned and Upstream sections, and classify each finding by where a fix exists | Accepted |
 | [0027](0027-add-evidence-to-the-grype-scan.md) | Give grype the package identities it needs, and add evidence that settles findings with no fix information | Accepted |
+| [0028](0028-share-ci-builds-of-slow-unfree-packages-through-cachix.md) | Share CI builds of slow unfree packages through a public Cachix cache | Accepted |
