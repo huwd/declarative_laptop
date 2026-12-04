@@ -9,6 +9,7 @@
 @prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix vex:    <https://openvex.dev/ns/v0.2.0#> .
 @prefix triage: <https://huwd.github.io/declarative_laptop/ns/triage#> .
+@prefix skos:   <http://www.w3.org/2004/02/skos/core#> .
 
 triage:StatementShape
     a sh:NodeShape ;
@@ -117,4 +118,18 @@ triage:StatementShape
                 FILTER NOT EXISTS { $this <https://openvex.dev/ns/v0.2.0#status> "affected" }
             }
         """ ;
+    ] .
+
+# An alias links a CVE to the GitHub advisory for the same bug, because grype
+# reports a PyPI package's findings by GHSA ID (packages/vuln-triage/compile.py).
+triage:AliasShape
+    a sh:NodeShape ;
+    sh:targetSubjectsOf skos:exactMatch ;
+    sh:pattern "^https://nvd\\.nist\\.gov/vuln/detail/CVE-[0-9]{4}-[0-9]+$" ;
+    sh:message "An alias (skos:exactMatch) links from a CVE's NVD URL." ;
+    sh:property [
+        sh:path skos:exactMatch ;
+        sh:nodeKind sh:IRI ;
+        sh:pattern "^https://github\\.com/advisories/GHSA(-[23456789cfghjmpqrvwx]{4}){3}$" ;
+        sh:message "An alias (skos:exactMatch) is a GitHub advisory URL." ;
     ] .

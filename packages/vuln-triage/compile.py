@@ -11,6 +11,12 @@ script validates it against the SHACL shapes, then writes:
   accepted.json   the accepted risks (status "affected"), so a scanner's
                   report can label those findings with their expiry
 
+A CVE can also have aliases: the GitHub advisory for the same bug, given as
+`nvd:CVE-… skos:exactMatch <https://github.com/advisories/GHSA-…>`. grype
+reports a PyPI package's findings by GHSA ID and matches a VEX statement
+only by the ID it reports, so the OpenVEX document lists each alias, and
+accepted.json counts it as one of the risk's IDs.
+
 <timestamp> is the OpenVEX document's timestamp, in seconds since the
 epoch; the flake passes the commit's time, so the build stays reproducible.
 
@@ -27,6 +33,7 @@ from pathlib import Path
 
 from pyshacl import validate
 from rdflib import RDF, RDFS, Graph, Namespace
+from rdflib.namespace import SKOS
 
 VEX = Namespace("https://openvex.dev/ns/v0.2.0#")
 TRIAGE = Namespace("https://huwd.github.io/declarative_laptop/ns/triage#")
@@ -59,6 +66,22 @@ def load(data_path, shapes_path):
     return data
 
 
+def vulnerability_id(iri):
+    """The ID at the end of an NVD or GitHub advisory URL, or None."""
+    for prefix in (NVD, GHSA):
+        if str(iri).startswith(prefix):
+            return str(iri)[len(prefix):]
+    return None
+
+
+def aliases(graph):
+    """Each CVE's GitHub advisory IDs, from its skos:exactMatch links."""
+    found = {}
+    for cve, advisory in graph.subject_objects(SKOS.exactMatch):
+        found.setdefault(vulnerability_id(cve), set()).add(vulnerability_id(advisory))
+    return {cve: sorted(ids) for cve, ids in found.items()}
+
+
 def statements(graph):
     """Yield each statement as a plain dict, in a stable order."""
     for subject in sorted(graph.subjects(RDF.type, TRIAGE.Statement), key=sort_key):
@@ -70,12 +93,10 @@ def statements(graph):
             products.append(match.groupdict())
         cves = []
         for cve in graph.objects(subject, VEX.vulnerability):
-            for prefix in (NVD, GHSA):
-                if str(cve).startswith(prefix):
-                    cves.append(str(cve)[len(prefix):])
-                    break
-            else:
+            found = vulnerability_id(cve)
+            if found is None:
                 sys.exit(f"{subject}: vulnerability {cve} is not an NVD or GitHub advisory URL")
+            cves.append(found)
         until = graph.value(subject, TRIAGE.until)
         action = graph.value(subject, VEX.actionStatement)
         links = sorted(str(link) for link in graph.objects(subject, RDFS.seeAlso))
@@ -161,14 +182,16 @@ def purl(product):
     return f'pkg:{product["type"]}/{product["name"]}@{product["version"]}'
 
 
-def openvex(graph_statements, timestamp):
+def openvex(graph_statements, timestamp, alias_map=None):
     """The permanent statements, one OpenVEX statement for each CVE.
 
     Only not_affected and fixed statements go in: the shapes make those
     permanent, so this document needs no expiry. Accepted risks stay out,
     so a VEX-aware scanner keeps reporting them; accepted.json labels them.
     A purl without a version matches every version of the package in grype.
+    A CVE's aliases go in its statement, so grype matches the GHSA IDs too.
     """
+    alias_map = alias_map or {}
     vex_statements = []
     for statement in graph_statements:
         if statement["status"] not in ("not_affected", "fixed"):
@@ -180,6 +203,8 @@ def openvex(graph_statements, timestamp):
                 "products": [{"@id": purl(p)} for p in statement["products"]],
                 "status": statement["status"],
             }
+            if alias_map.get(cve):
+                entry["vulnerability"]["aliases"] = alias_map[cve]
             if statement["status"] == "not_affected":
                 entry["justification"] = statement["justification"]
             entry["status_notes"] = statement["notes"]
@@ -196,12 +221,15 @@ def openvex(graph_statements, timestamp):
     return json.dumps(document, indent=2, ensure_ascii=False) + "\n"
 
 
-def accepted(graph_statements):
+def accepted(graph_statements, alias_map=None):
+    """The accepted risks. "cves" lists every ID a scanner may report for
+    them, aliases included, so a GHSA finding is labelled like its CVE."""
+    alias_map = alias_map or {}
     risks = [
         {
             "id": s["id"],
             "products": [purl(p) for p in s["products"]],
-            "cves": s["cves"],
+            "cves": sorted({*s["cves"], *(a for c in s["cves"] for a in alias_map.get(c, []))}),
             "until": s["until"],
             "mitigation": s["action"],
             "notes": s["notes"],
@@ -218,10 +246,11 @@ def main():
     out_dir = Path(out)
     out_dir.mkdir(parents=True, exist_ok=True)
     found = list(statements(graph))
+    alias_map = aliases(graph)
     timestamp = datetime.fromtimestamp(int(epoch), timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     (out_dir / "vulnix.toml").write_text(vulnix_toml(found))
-    (out_dir / "openvex.json").write_text(openvex(found, timestamp))
-    (out_dir / "accepted.json").write_text(accepted(found))
+    (out_dir / "openvex.json").write_text(openvex(found, timestamp, alias_map))
+    (out_dir / "accepted.json").write_text(accepted(found, alias_map))
 
 
 if __name__ == "__main__":
