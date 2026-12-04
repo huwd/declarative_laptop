@@ -20,6 +20,7 @@
     yq-go # YAML
     htop # process monitor
     curl
+    mdcat # Cat but with pretty print for markdown
     wget
     unzip
     openssl # used by the jwt() shell function in shell.nix
