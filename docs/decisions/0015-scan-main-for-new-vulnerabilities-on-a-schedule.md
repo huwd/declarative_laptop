@@ -42,7 +42,7 @@ It cannot make the gate deterministic: a CVE published after the scan can still 
 
 Gate a pull request only on findings absent from the `main` baseline.
 This removes the unrelated failures, but it needs a stored baseline per host and a rule for what counts as new.
-It also weakens the "findings block merge" rule from [0006](0006-enforce-vulnix-in-ci.md), so it needs its own decision.
+It also weakens the “findings block merge” rule from [0006](0006-enforce-vulnix-in-ci.md), so it needs its own decision.
 
 ### Move the scan into a pre-commit hook
 

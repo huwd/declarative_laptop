@@ -17,7 +17,7 @@ This adds some writing for each significant change, but keeps the reasoning alon
 By October 2026 this repository had made many deliberate choices: NixOS itself, the disk layout, the CI model, dependency updates and commit signing.
 The reasoning behind them lived in:
 
-- issues with an agreed "Decisions" section, such as [#39](https://github.com/huwd/declarative_laptop/issues/39) and [#54](https://github.com/huwd/declarative_laptop/issues/54)
+- issues with an agreed “Decisions” section, such as [#39](https://github.com/huwd/declarative_laptop/issues/39) and [#54](https://github.com/huwd/declarative_laptop/issues/54)
 - PR descriptions, such as [#62](https://github.com/huwd/declarative_laptop/pull/62) and [#63](https://github.com/huwd/declarative_laptop/pull/63)
 - comments in `.nix` modules
 - planning documents (`OS.md`, `PLAN.md`) that mixed decisions with descriptions that had since gone stale
@@ -42,8 +42,8 @@ Michael Nygard's 2011 format: title, status, context, decision and consequences,
 To that, add:
 
 - a short, plain-language summary to help readers understand each decision quickly
-- an "Options considered" section, taken from MADR, because the losing options are often the most useful part: ROCm against Vulkan in [#39](https://github.com/huwd/declarative_laptop/issues/39), or fixing the CI cache against dropping per-PR builds in [#54](https://github.com/huwd/declarative_laptop/issues/54)
-- separate "Decided" and "Recorded" dates, because many records document past decisions and readers need to distinguish the decision date from the recording date
+- an “Options considered” section, taken from MADR, because the losing options are often the most useful part: ROCm against Vulkan in [#39](https://github.com/huwd/declarative_laptop/issues/39), or fixing the CI cache against dropping per-PR builds in [#54](https://github.com/huwd/declarative_laptop/issues/54)
+- separate “Decided” and “Recorded” dates, because many records document past decisions and readers need to distinguish the decision date from the recording date
 
 It keeps Nygard's brevity and adds only what this repository's decisions need.
 
@@ -55,15 +55,15 @@ Its standard template also does not distinguish the decision date from the recor
 
 ### MADR 4
 
-"Markdown Any Decision Records": Nygard plus decision drivers, options with pros and cons, a confirmation step, and metadata such as deciders and consulted parties.
-Its rename from "Architectural" to "Any" reflects that most decisions aren't architecture, which fits here.
+“Markdown Any Decision Records”: Nygard plus decision drivers, options with pros and cons, a confirmation step, and metadata such as deciders and consulted parties.
+Its rename from “Architectural” to “Any” reflects that most decisions aren't architecture, which fits here.
 The full template serves teams, and filling in every section for a one-person repository would make records slower to write without making them more useful.
 This format borrows its options section instead.
 
 ### RFCs or design documents
 
 A proposal written and circulated *before* deciding.
-Issues with an agreed "Decisions" section already serve that purpose in this repository.
+Issues with an agreed “Decisions” section already serve that purpose in this repository.
 They do the proposing and discussing; a record captures the outcome.
 An RFC process on top would duplicate the issues.
 
@@ -82,7 +82,7 @@ Plain Markdown files are enough, and the documentation site planned in [#51](htt
 
 Record significant decisions as numbered Markdown files in `docs/decisions/`, using [`template.md`](template.md): Nygard's sections, plus a short, plain-language summary, the options considered, and both a decided and a recorded date.
 
-Each record names who made the decision in a "Decided by" line, by GitHub handle, and otherwise avoids first-person pronouns ("I" and "we").
+Each record names who made the decision in a “Decided by” line, by GitHub handle, and otherwise avoids first-person pronouns (“I” and “we”).
 Anyone can propose a record, and it reads the same whoever wrote it.
 
 They're called **decision records**, not architecture decision records, because many of them, such as commit signing or how dependency updates arrive, are about process rather than architecture.
@@ -98,4 +98,4 @@ Issues remain the place to discuss decisions; each record links the issue or PR 
 - Changes to the required sections or the role of records mean superseding this record.
   Records, templates and guidance can receive editorial improvements that preserve the decision and its reasoning.
 - Records are more writing for each significant change.
-  The "When to write one" section of the README exists to keep that effort for decisions that need it.
+  The “When to write one” section of the README exists to keep that effort for decisions that need it.

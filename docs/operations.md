@@ -47,7 +47,7 @@ Then create the recovery key on tmpfs, store it in Bitwarden, then delete the fi
 age-keygen -o "$XDG_RUNTIME_DIR/recovery.txt"
 ```
 
-Copy the whole file into a Bitwarden secure note called "SOPS recovery age key".
+Copy the whole file into a Bitwarden secure note called “SOPS recovery age key”.
 Note the public key (the `age1…` line), then delete the file:
 
 ```bash
@@ -211,7 +211,7 @@ Commits it has already signed off are left alone.
 ## Check an earlier configuration for a vulnerability
 
 The history of `flake.lock` records the dependency versions of every earlier configuration.
-This answers "did CVE-YYYY-NNNNN affect the configuration on this date?", but it can't prove what was running on the laptop at the time.
+This answers “did CVE-YYYY-NNNNN affect the configuration on this date?”, but it can't prove what was running on the laptop at the time.
 
 Build the closure for an earlier commit without checking it out, then scan it with vulnix.
 This is the scan that CI runs, including the mirror that replaces NVD's retired data feeds:
@@ -247,7 +247,7 @@ The Dell (`dell-xps-13-9343`) stays in the flake, but nothing checks that it sti
    gh run watch
    ```
 
-   `gh run watch` asks which run to follow; pick the newest "Build" run.
+   `gh run watch` asks which run to follow; pick the newest “Build” run.
 
    The run summary shows the vulnix and grype results.
    If the build fails, fix the Dell's configuration on a branch, the same way as any other change, before going further.

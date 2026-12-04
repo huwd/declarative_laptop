@@ -54,7 +54,7 @@ It is fast, and a project can use it where speed matters more than history.
 ### No scanner on the laptop
 
 Each project would bring its own tool.
-The laptop would then give no shared way to check a commit, and each repository would repeat the same packaging.
+The laptop would then give no shared way to check a commit, and each repository would repeat that packaging.
 
 ## Decision
 
