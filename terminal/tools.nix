@@ -20,6 +20,7 @@
     yq-go # YAML
     htop # process monitor
     curl
+    cook-cli
     mdcat # Cat but with pretty print for markdown
     wget
     unzip
