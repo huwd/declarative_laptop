@@ -20,5 +20,6 @@ pkgs.runCommand "vuln-triage"
     src = ../triage;
   }
   ''
+    TRIAGE_SHAPES="$src/shapes.ttl" python -I -m unittest discover -s ${./vuln-triage} -p 'test_*.py'
     python ${./vuln-triage/compile.py} "$src/vulnerabilities.ttl" "$src/shapes.ttl" "$out" ${toString lastModified}
   ''
