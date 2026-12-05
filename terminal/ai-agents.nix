@@ -1,4 +1,5 @@
-_: {
+{ pkgs, ... }:
+{
   # AI coding agents. Updates arrive with the weekly flake update — the
   # nixpkgs claude-code wrapper sets DISABLE_AUTOUPDATER, as the store is
   # read-only.
@@ -10,4 +11,11 @@ _: {
     opencode.enable = true;
     codex.enable = true;
   };
+
+  # MCP servers the agents use. Each one's registration and permissions live
+  # with the project that uses it, not here (see the comment above).
+  home.packages = [
+    # Cooklang recipes, registered by ~/Projects/cooklang (huwd/composer#131)
+    (import ../packages/cook-mcp.nix { inherit pkgs; })
+  ];
 }
