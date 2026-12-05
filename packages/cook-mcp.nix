@@ -27,6 +27,16 @@ pkgs.rustPlatform.buildRustPackage {
   # pkgs.lib.fakeHash and copy the hash the failed build reports.
   cargoHash = "sha256-pnh2P0VmvZc45xjVuQz5mJLy/SL/0PRFmkqCy903zFg=";
 
+  # Skipped: this test sends roots/list_changed and calls a tool straight
+  # after, but the server handles messages concurrently, so on a busy
+  # builder the call can overtake the notification (it failed in CI on
+  # PR #190). It covers choosing the recipe folder from the client's MCP
+  # roots, which COOK_RECIPES_DIR switches off in our setup. Check whether
+  # it's still needed when moving the pin.
+  checkFlags = [
+    "--skip=client_roots_choose_the_recipe_folder_when_started_in_root_dir"
+  ];
+
   meta = {
     description = "MCP server for Cooklang recipes and cook.md";
     homepage = "https://github.com/cook-md/cook-mcp";
