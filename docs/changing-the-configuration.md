@@ -146,7 +146,8 @@ In short: override a leaf package, one that nothing else depends on, when there'
    ```
 
    It prints the hash as `sha256-...`.
-3. Define the override in a `let` block at the top of the module that installs the package, wrapped in `aheadOf` from `lib/ahead-of.nix`, as `modules/development/default.nix` does for `docker-sbx`:
+3. Define the override in a `let` block at the top of the module that installs the package, wrapped in `aheadOf` from `lib/ahead-of.nix`.
+   This is the override `modules/development/default.nix` used for `docker-sbx` until Nixpkgs shipped 0.55.0:
 
    ```nix
    { pkgs, ... }:
@@ -178,6 +179,7 @@ If the new version also needs new dependencies, patches or build flags, compare 
 When Nixpkgs ships the version or a later one, `aheadOf` fails evaluation with a message naming the package and the issue.
 That stops `just check`, CI and `just apply`, so the first sign is usually CI failing on the pull request that updates Nixpkgs.
 In that pull request, delete the override and the `aheadOf` call, and close the issue.
+If that leaves the `let` block empty, delete the `let` and `in` too, because `statix` flags an empty `let in`.
 An override left in place pins the package to an older version than Nixpkgs ships.
 
 ### When a library has a vulnerability
