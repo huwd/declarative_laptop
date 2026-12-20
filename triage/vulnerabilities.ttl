@@ -359,14 +359,15 @@ triage:glibc-2.42-84
         """ ;
     rdfs:seeAlso <https://github.com/huwd/declarative_laptop/issues/17> .
 
-triage:glibc-2.44-57
+triage:glibc-2.44-79
     a triage:Statement ;
-    vex:product <pkg:nix/glibc@2.44-57> ;
+    vex:product <pkg:nix/glibc@2.44-79> ;
     vex:vulnerability nvd:CVE-2026-5435 , nvd:CVE-2026-6238 ;
     vex:status "fixed" ;
     vex:statusNotes """
         Same two CVEs as glibc-2.42-84 (GLIBC-SA-2026-0011/0012, in the deprecated ns_print functions) but not fixed by a backport here: the upstream glibc-2.44 tag's resolv/ns_print.c no longer contains a TSIG case, so the CVE-2026-5435 overflow is gone from the release itself, and NVD scopes CVE-2026-6238 to 2.0.1 through 2.43. nixpkgs' 2.44-master.patch only deletes the advisory text files. vulnix can't see either because CVE-2026-5435 has no end version in its CPE.
         Replaces the glibc-2.44-25 entry, whose claim that the 2.44-master.patch carries the fixes does not hold.
+        Moved from 2.44-57 to 2.44-79 on 2026-12-20, after checking that 2.44-79 is built from the same glibc-2.44 tarball, whose resolv/ns_print.c still has no TSIG case, and that its 2.44-master.patch doesn't touch ns_print.c.
         """ ;
     rdfs:seeAlso <https://github.com/huwd/declarative_laptop/pull/60> .
 
@@ -503,14 +504,15 @@ triage:firefox-old-unbounded-records
         """ ;
     rdfs:seeAlso <https://github.com/huwd/declarative_laptop/pull/145> .
 
-triage:glibc-2.44-57-release
+triage:glibc-2.44-79-release
     a triage:Statement ;
-    vex:product <pkg:nix/glibc@2.44-57> ;
+    vex:product <pkg:nix/glibc@2.44-79> ;
     vex:vulnerability nvd:CVE-2026-6791 ;
     vex:status "fixed" ;
     vex:statusNotes """
-        grype gives the fix as glibc 2.44, the release this package is built from: 2.44-57 is 2.44 with 57 commits from the release branch.
-        grype reads 2.44-57 as earlier than 2.44, so it reports the tilde-expansion bug in parse_tilde as open.
+        grype gives the fix as glibc 2.44, the release this package is built from: 2.44-79 is 2.44 with 79 commits from the release branch.
+        grype reads 2.44-79 as earlier than 2.44, so it reports the tilde-expansion bug in parse_tilde as open.
+        Moved from 2.44-57 on 2026-12-20.
         """ ;
     rdfs:seeAlso <https://github.com/huwd/declarative_laptop/pull/145> .
 
