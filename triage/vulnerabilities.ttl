@@ -956,6 +956,45 @@ triage:ffmpeg-9.0.2-unpatched-december
         """ ;
     rdfs:seeAlso <https://github.com/huwd/declarative_laptop/pull/163> .
 
+triage:ffmpeg-9.0.2-filters-not-built
+    a triage:Statement ;
+    vex:product <pkg:nix/ffmpeg@9.0.2> ;
+    vex:vulnerability nvd:CVE-2026-151022 , nvd:CVE-2026-151027 ;
+    vex:status "not_affected" ;
+    vex:justification "vulnerable_code_not_present" ;
+    vex:statusNotes """
+        CVE-2026-151022 is a NULL pointer dereference in the LADSPA filter (libavfilter/af_ladspa.c), and nixpkgs builds ffmpeg with --disable-ladspa.
+        CVE-2026-151027 is uninitialised memory in the drawvg filter (libavfilter/vf_drawvg.c), which configure builds only with cairo, and nixpkgs builds with --disable-cairo.
+        Neither filter is in the filter list of the built ffmpeg 9.0.2 binary, checked on 2026-12-20.
+        """ .
+
+triage:ffmpeg-9.0.2-filters-december
+    a triage:Statement ;
+    vex:product <pkg:nix/ffmpeg@9.0.2> ;
+    vex:vulnerability nvd:CVE-2026-151018 , nvd:CVE-2026-151019 , nvd:CVE-2026-151020 , nvd:CVE-2026-151021 , nvd:CVE-2026-151023 , nvd:CVE-2026-151024 , nvd:CVE-2026-151025 ,
+        nvd:CVE-2026-151026 , nvd:CVE-2026-151028 , nvd:CVE-2026-151029 , nvd:CVE-2026-151030 , nvd:CVE-2026-151031 , nvd:CVE-2026-151032 , nvd:CVE-2026-151033 ,
+        nvd:CVE-2026-151034 , nvd:CVE-2026-151035 , nvd:CVE-2026-151036 , nvd:CVE-2026-151037 , nvd:CVE-2026-151038 , nvd:CVE-2026-151039 , nvd:CVE-2026-151040 ,
+        nvd:CVE-2026-151041 , nvd:CVE-2026-151042 , nvd:CVE-2026-151043 , nvd:CVE-2026-151044 , nvd:CVE-2026-151045 ;
+    vex:status "affected" ;
+    triage:until "2027-01-17"^^xsd:date ;
+    vex:statusNotes """
+        These 26 were published on 2026-12-13 and first appeared in the vulnix scan on 2026-12-19.
+        All are in libavfilter filters, all have a local attack vector, and NVD lists all of them as affecting releases through 9.1, so the FFmpeg 9.1 bump that the other ffmpeg statements wait for does not fix them.
+        Each filter named below is in the filter list of the built ffmpeg 9.0.2 binary, checked on 2026-12-20.
+        Ten are heap out-of-bounds writes or an invalid free at CVSS 7.0, with possible code execution: CVE-2026-151019 (drawgraph), 151021 (v360 stereo output), 151025 (stereo3d), 151029 (showfreqs), 151034 (showvolume), 151035 (removelogo), 151036 (waveform), 151040 (headphone), and 151041 and 151042 (dctdnoiz).
+        The other 16 are out-of-bounds reads, NULL pointers, CPU exhaustion or uninitialised memory leaked into output, up to CVSS 6.1, in the tremolo, v360, flanger, vibrato, mcompand, vaguedenoiser (built, because ffmpeg is built with --enable-gpl), headphone, drawtext, aecho, hflip, smartblur, removegrain, swapuv, histogram and movie filters.
+        A filter runs only when a filtergraph names it, which playing or thumbnailing media does not do.
+        Most can then be triggered by crafted media alone, such as a high sample rate, a tiny or 1-pixel-wide frame, or unusual channel layouts; the rest also need options that whoever writes the filtergraph chooses (v360 out_stereo, mcompand args, showfreqs channels, aecho delay, removelogo mask, dctdnoiz overlap, histogram components).
+        Nothing on either host builds a filtergraph from these filters, but nothing would stop one being run on hostile media, so they are recorded as affected, as the earlier filter CVEs in triage:ffmpeg-9.0.2-unpatched were.
+        None is in CISA's KEV catalogue (version 2026.12.18), and no fixed release exists, so there is nothing to run ahead (ADR 0029).
+        Accepted as low risk for four weeks, longer than the other ffmpeg statements because no fix is expected sooner.
+        Before this expires, check whether a fixed FFmpeg release exists and whether nixpkgs ships it.
+        """ ;
+    vex:actionStatement """
+        until a fixed ffmpeg lands, do not run ffmpeg filtergraphs on media from unknown senders, especially the drawgraph, v360, stereo3d, showfreqs, showvolume, removelogo, waveform, headphone and dctdnoiz filters.
+        Do not use the movie or amovie source filters on files from unknown senders.
+        """ .
+
 triage:libsndfile-1.2.2-unpatched
     a triage:Statement ;
     vex:product <pkg:nix/libsndfile@1.2.2> ;
