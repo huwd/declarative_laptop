@@ -75,6 +75,14 @@ _: {
       # Device IDs are shown in the web UI under Actions → Show ID.
       # Committing them here makes every rebuild reproduce the full sync topology.
     };
+
+    # ── Tailscale ─────────────────────────────────────────────────────────────
+    tailscale = {
+      enable = true;
+      # Leave 41641/udp closed. Tailscale still connects without it,
+      # through NAT traversal or its DERP relays.
+      openFirewall = false;
+    };
   };
 
   # ── Timezone + locale ────────────────────────────────────────────────────────
