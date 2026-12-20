@@ -146,7 +146,7 @@ In short: override a leaf package, one that nothing else depends on, when there'
    ```
 
    It prints the hash as `sha256-...`.
-3. Define the override in a `let` block at the top of the module that installs the package, wrapped in `aheadOf` from `lib/ahead-of.nix`, as `modules/development/default.nix` does for `docker-sbx`:
+3. Define the override in a `let` block at the top of the module that installs the package, wrapped in `aheadOf` from `lib/ahead-of.nix`. This is how `modules/development/default.nix` ran `docker-sbx` 0.55.0 until Nixpkgs caught up (issue #164):
 
    ```nix
    { pkgs, ... }:
