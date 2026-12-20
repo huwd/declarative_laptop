@@ -256,11 +256,15 @@ jobs:
           DIR: ${{ runner.temp }}/nix-pkgs
         run: |
           mkdir -p "$DIR"
+          # Outputs the system doesn't use (open-webui's `dist`) aren't
+          # fetched when the package comes from Cachix, so skip them.
+          xargs -a "$RUNNER_TEMP/cached-outputs" nix-store --check-validity --print-invalid > "$RUNNER_TEMP/invalid"
+          grep -vFxf "$RUNNER_TEMP/invalid" "$RUNNER_TEMP/cached-outputs" > "$RUNNER_TEMP/valid-outputs" || true
           # Runtime closure of the cached packages, dependencies first.
-          xargs -a "$RUNNER_TEMP/cached-outputs" nix-store -qR > "$DIR/closure"
+          xargs -r -a "$RUNNER_TEMP/valid-outputs" nix-store -qR > "$DIR/closure"
           # Paths this run built itself are "ultimate"; the rest came from
           # cache.nixos.org and are refetched on import rather than stored.
-          xargs -a "$DIR/closure" nix path-info --json --json-format 1 \
+          xargs -r -a "$DIR/closure" nix path-info --json --json-format 1 \
             | jq -r 'to_entries[] | select(.value.ultimate) | .key' > "$RUNNER_TEMP/ultimate"
           grep -Fxf "$RUNNER_TEMP/ultimate" "$DIR/closure" > "$DIR/export-list" || true
           grep -vFxf "$RUNNER_TEMP/ultimate" "$DIR/closure" > "$DIR/deps" || true
