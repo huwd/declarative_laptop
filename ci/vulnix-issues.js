@@ -7,7 +7,8 @@
 //   - lists the findings for each host, with CVSS and KEV status
 //   - quotes any accepted-risk statement for the package, expired or not,
 //     whose mitigation says what to avoid until a fix lands
-//   - links the Nixpkgs issues and pull requests that mention the CVEs, and
+//   - names, as plain text, the Nixpkgs issues and pull requests that
+//     mention the CVEs, and
 //     says whether each merged fix has reached nixos-unstable
 //   - is edited only when that content changes, so it notifies only then
 //   - gets the `vulnerability: overdue` label after 7 days open, and a
@@ -69,7 +70,9 @@ function describeLink(link) {
   else if (link.inUnstable === true) status = `merged into \`${link.base}\`, in \`nixos-unstable\``;
   else if (link.inUnstable === false) status = `merged into \`${link.base}\`, not yet in \`nixos-unstable\``;
   else status = `merged into \`${link.base}\``;
-  return `- ${kind} [NixOS/nixpkgs#${link.number}](${link.url}): ${escape(link.title)} (${status})`;
+  // A code span, not a link: a link would add a "mentioned this" entry to
+  // the Nixpkgs issue every time one of these issues opens (#212).
+  return `- ${kind} \`NixOS/nixpkgs#${link.number}\`: ${escape(link.title)} (${status})`;
 }
 
 function render(state, links) {

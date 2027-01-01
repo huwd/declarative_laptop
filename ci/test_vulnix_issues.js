@@ -101,7 +101,8 @@ test('links Nixpkgs pull requests and says whether they reached nixos-unstable',
   });
   await issues.sync({ github, context, core }, data, opts);
   const [, created] = github.calls.find(([n]) => n === 'create');
-  assert.match(created.body, /Pull request \[NixOS\/nixpkgs#123\]/);
+  assert.match(created.body, /Pull request `NixOS\/nixpkgs#123`:/);
+  assert.doesNotMatch(created.body, /github\.com\/NixOS\/nixpkgs\/pull/);
   assert.match(created.body, /merged into `staging`, not yet in `nixos-unstable`/);
   assert.match(created.body, /@​someone \\\| #​99/);
 });
