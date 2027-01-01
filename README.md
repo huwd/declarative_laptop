@@ -65,7 +65,7 @@ just check       check Nix formatting and lint, evaluate, and lint Markdown
 just build       build the system closure without applying
 just scan        build, then scan the closure for known vulnerabilities (vulnix)
 just scan-grype  build, then run the advisory grype scan that CI runs
-just hooks       run `just check` (and `just scan` for Nix changes) before every push
+just hooks       run `just check` (and warn from `just scan` for Nix changes) before every push
 just apply       nixos-rebuild switch
 just diff        compare built closure against running system
 just update      update all flake inputs
@@ -95,10 +95,11 @@ See [docs/install.md](docs/install.md) for how to generate `hardware-configurati
 ## CI
 
 Every pull request that can affect the Framework builds its closure and runs a CVE scan with vulnix.
+The scan fails a pull request only for the CVEs it adds compared with `main`, or for one in CISA's Known Exploited Vulnerabilities catalogue ([0034](docs/decisions/0034-gate-pull-requests-on-new-vulnerabilities.md)).
 CI covers only the Framework, the laptop in daily use ([0021](docs/decisions/0021-build-and-scan-only-the-framework-in-ci.md)); the Dell is built and scanned on demand, as [docs/operations.md](docs/operations.md#bring-the-dell-up-to-date-before-using-it) describes.
 An advisory grype scan runs alongside it, to cover packages vulnix cannot match, such as the kernel and Chrome ([0019](docs/decisions/0019-add-advisory-grype-scan.md)).
 Its findings appear in a comment but never fail the build.
-A nightly scan of `main` opens an issue for the Framework when it has new findings, because new CVEs can fail a pull request that did not cause them.
+A nightly scan of `main` keeps an issue open for each package with CVEs that have no triage statement, with what to avoid until it's fixed and how far the fix in Nixpkgs has got.
 Each build of `main` caches the package names and versions in its closure.
 The build for a pull request compares its own closure with that list, using `ci/package-diff.py`, and posts the version changes, additions and removals in a comment.
 A pull request whose files are unchanged since a passing build that day, as after `git sign-off`, reuses that result instead of building again ([0030](docs/decisions/0030-reuse-a-passing-build-when-only-commit-metadata-changes.md)).
