@@ -10,7 +10,6 @@
     ../../modules/security.nix
     ../../modules/immurok.nix
     ../../modules/services.nix
-    ../../modules/local-llm.nix
   ];
 
   # ── Nixpkgs ──────────────────────────────────────────────────────────────────

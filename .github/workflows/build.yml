@@ -175,8 +175,10 @@ jobs:
         id: pkgs
         env:
           HOST: ${{ matrix.host }}
-          # Option paths under the host's `config`, space-separated.
-          CACHED_PACKAGES: services.open-webui.package
+          # Option paths under the host's `config`, space-separated. Empty
+          # since the local AI stack and its open-webui went (ADR 0032);
+          # the steps skip themselves until a package is listed here.
+          CACHED_PACKAGES: ""
         run: |
           cfg=".#nixosConfigurations.$HOST.config"
           nix-store -qR "$(nix path-info --derivation "$cfg.system.build.toplevel")" > "$RUNNER_TEMP/system-drvs"
@@ -256,7 +258,7 @@ jobs:
           DIR: ${{ runner.temp }}/nix-pkgs
         run: |
           mkdir -p "$DIR"
-          # Outputs the system doesn't use (open-webui's `dist`) aren't
+          # Outputs the system doesn't use (such as a `dist` output) aren't
           # fetched when the package comes from Cachix, so skip them.
           xargs -a "$RUNNER_TEMP/cached-outputs" nix-store --check-validity --print-invalid > "$RUNNER_TEMP/invalid"
           grep -vFxf "$RUNNER_TEMP/invalid" "$RUNNER_TEMP/cached-outputs" > "$RUNNER_TEMP/valid-outputs" || true

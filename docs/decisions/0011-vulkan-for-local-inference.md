@@ -1,6 +1,6 @@
 # 0011. Run local inference on the Vulkan backend rather than ROCm
 
-- **Status:** Accepted
+- **Status:** Superseded by [0032](0032-drop-the-local-ai-stack.md)
 - **Decided by:** @huwd
 - **Decided:** 2026-09-22
 - **Recorded:** 2026-10-16
@@ -31,7 +31,7 @@ It judged ROCm support for `gfx1150` to be partial, and excluded the processor's
 Nixpkgs provides `ollama-vulkan`, and Ollama's Vulkan backend works with the integrated GPU.
 [#47](https://github.com/huwd/declarative_laptop/pull/47) confirmed on the hardware that Ollama selected the integrated GPU and offloaded all layers.
 `qwen3-coder:30b` generated about 31.9 tokens a second, inside the 20 to 35 tokens a second estimated before implementation.
-[`docs/local-llm.md`](../local-llm.md) holds the measurements.
+[`docs/local-llm.md`](https://github.com/huwd/declarative_laptop/blob/8b27a5da1ba9e13cd7cc3e9ec31f5bdb4c920f14/docs/local-llm.md) holds the measurements.
 
 Vulkan needed two pieces of extra configuration:
 
@@ -75,7 +75,7 @@ It isn't a finding that ROCm is worse.
 
 - The configuration doesn't use ROCm, so a ROCm upgrade or incompatibility doesn't affect it.
 - Each Ollama release that changes how it treats integrated GPUs may need configuration changes.
-  Check the logs after upgrading, using the commands in [`docs/local-llm.md`](../local-llm.md).
+  Check the logs after upgrading, using the commands in [`docs/local-llm.md`](https://github.com/huwd/declarative_laptop/blob/8b27a5da1ba9e13cd7cc3e9ec31f5bdb4c920f14/docs/local-llm.md).
 - The 48 GiB GPU memory limit comes from kernel parameters, so changing it requires a reboot.
 - The measurements apply to Vulkan on this hardware.
   They say nothing about how ROCm would compare.
@@ -83,7 +83,7 @@ It isn't a finding that ROCm is worse.
 ### When to reconsider
 
 Revise this record when someone has run ROCm on this laptop and compared it with Vulkan.
-Use the same prompt as the measurements in [`docs/local-llm.md`](../local-llm.md), and compare generation speed, prompt processing, load time, stability and the size of the closure.
+Use the same prompt as the measurements in [`docs/local-llm.md`](https://github.com/huwd/declarative_laptop/blob/8b27a5da1ba9e13cd7cc3e9ec31f5bdb4c920f14/docs/local-llm.md), and compare generation speed, prompt processing, load time, stability and the size of the closure.
 Reconsider the backend sooner if any of these happens:
 
 - ROCm shows a clear gain on this laptop.

@@ -8,7 +8,6 @@
   # read-only in the Nix store.
   programs = {
     claude-code.enable = true;
-    opencode.enable = true;
     codex.enable = true;
   };
 
