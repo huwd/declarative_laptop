@@ -306,13 +306,13 @@ triage:avahi-0.8-patched
         """ ;
     rdfs:seeAlso <https://github.com/huwd/declarative_laptop/pull/163> .
 
-triage:cups-2.4.20-fixed
+triage:cups-2.4.21-fixed
     a triage:Statement ;
-    vex:product <pkg:nix/cups@2.4.20> ;
+    vex:product <pkg:nix/cups@2.4.21> ;
     vex:vulnerability nvd:CVE-2022-26691 ;
     vex:status "fixed" ;
     vex:statusNotes """
-        CVE-2022-26691 is fixed in CUPS 2.4.2 (Apple's advisory for the same bug); we run 2.4.20.
+        CVE-2022-26691 is fixed in CUPS 2.4.2 (Apple's advisory for the same bug); we run 2.4.21.
         """ ;
     rdfs:seeAlso <https://github.com/huwd/declarative_laptop/issues/17> .
 
@@ -610,20 +610,6 @@ triage:cjson-1.7.19-compare-unused
         Neither imports cJSON_Compare, so nothing here can call it.
         Upstream has only open, unreviewed fixes (DaveGamble/cJSON#1116, #1146) and no release since 1.7.19.
         Re-check this if another package that links libcjson joins the closure.
-        """ ;
-    rdfs:seeAlso <https://github.com/huwd/declarative_laptop/issues/182> .
-
-triage:cups-2.4.20-cupsd-not-running
-    a triage:Statement ;
-    vex:product <pkg:nix/cups@2.4.20> ;
-    vex:vulnerability nvd:CVE-2026-107885 ;
-    vex:status "not_affected" ;
-    vex:justification "vulnerable_code_not_in_execute_path" ;
-    vex:statusNotes """
-        A denial of service in the cupsd scheduler (cupsdCheckJobs), fixed in CUPS 2.4.21, which has not been released; the bug is not in libcups.
-        services.printing is disabled, so cupsd never runs: cups.service and cups.socket are inactive and nothing listens on port 631 (checked on 2026-12-04).
-        The cups package stays in the closure because GTK 3 and 4, Firefox, Chrome, the Electron apps, VS Code, Spotify, freerdp and GNOME Settings link libcups, and GNOME Settings, Chrome and the Discord and Steam FHS environments pull in the full package, whose cupsd binary nothing starts.
-        Re-check this if services.printing is ever enabled.
         """ ;
     rdfs:seeAlso <https://github.com/huwd/declarative_laptop/issues/182> .
 
