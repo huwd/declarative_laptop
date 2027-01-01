@@ -220,7 +220,7 @@ This is the scan that CI runs, including the mirror that replaces NVD's retired 
 rev=<commit>
 nix build "github:huwd/declarative_laptop/$rev#nixosConfigurations.framework-13.config.system.build.toplevel" \
   --no-link --print-out-paths > /tmp/old-closure
-nix run nixpkgs#vulnix -- \
+nix run github:huwd/declarative_laptop#vulnix -- \
   --mirror https://vig-os.github.io/nvd-mirror/ \
   --closure "$(cat /tmp/old-closure)"
 ```

@@ -18,7 +18,7 @@ if [ -z "$base" ]; then
   exit 0
 fi
 
-if ! git diff --name-only "$base" HEAD | grep -q -E '\.nix$|^flake\.lock$|^triage/|^packages/vuln-triage/'; then
+if ! git diff --name-only "$base" HEAD | grep -q -E '\.nix$|^flake\.lock$|^triage/|^packages/vuln-triage/|^packages/vulnix/'; then
   echo "pre-push: no Nix, flake.lock or triage changes; skipping vulnix scan"
   exit 0
 fi
