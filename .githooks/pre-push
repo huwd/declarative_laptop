@@ -4,8 +4,9 @@
 # `git push --no-verify`.
 #
 # The vulnix scan builds this machine's system closure, so it only runs when
-# a change could alter the closure or its whitelist. CVEs published after the
-# scan can still fail CI later: the scan is date-dependent.
+# a change could alter the closure or its whitelist. A failed build stops the
+# push, but findings only warn: CI's gate compares them with main's, which
+# needs the package list in the Actions cache (ADR 0034).
 set -euo pipefail
 
 cd "$(git rev-parse --show-toplevel)"
@@ -30,4 +31,8 @@ if ! nix eval --json --apply builtins.attrNames .#nixosConfigurations \
   exit 0
 fi
 
-just scan
+just build
+if ! just scan; then
+  echo "pre-push: vulnix reported findings with no triage statement (above)." >&2
+  echo "pre-push: pushing anyway; CI fails the pull request only for ones main doesn't have, or that are in CISA's KEV catalogue." >&2
+fi

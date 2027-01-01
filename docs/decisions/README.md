@@ -64,7 +64,7 @@ Editorial improvements can include clearer wording, typo corrections and link fi
 | [0003](0003-home-manager-as-nixos-module.md) | Apply Home Manager settings with the NixOS configuration | Accepted |
 | [0004](0004-luks-btrfs-systemd-boot.md) | Encrypt system and user data with LUKS2, use btrfs, and boot with systemd-boot | Accepted |
 | [0005](0005-build-full-closure-on-every-pr.md) | Build each affected host's full system closure on every pull request | Accepted |
-| [0006](0006-enforce-vulnix-in-ci.md) | Fail CI on vulnerability findings unless a justified exception applies | Accepted |
+| [0006](0006-enforce-vulnix-in-ci.md) | Fail CI on vulnerability findings unless a justified exception applies | Superseded by [0034](0034-gate-pull-requests-on-new-vulnerabilities.md) |
 | [0007](0007-dependabot-for-flake-inputs.md) | Use Dependabot for flake input updates, not a scheduled workflow | Accepted |
 | [0008](0008-ci-without-write-access.md) | Keep repository-content write access out of CI and pin its tools | Accepted |
 | [0009](0009-signed-commits-and-merge-commits.md) | Approve local signing through Bitwarden and preserve signed commits when merging | Accepted |
@@ -92,4 +92,4 @@ Editorial improvements can include clearer wording, typo corrections and link fi
 | [0031](0031-record-github-advisory-aliases-in-the-triage-graph.md) | Record GitHub advisory aliases in the triage graph | Accepted |
 | [0032](0032-drop-the-local-ai-stack.md) | Drop the local AI stack until it's needed again | Accepted |
 | [0033](0033-fall-back-to-cached-nvd-data.md) | Fall back to cached NVD data when a feed can't be downloaded | Accepted |
-| [0034](0034-gate-pull-requests-on-new-vulnerabilities.md) | Gate pull requests on the vulnerabilities they add, and track the rest in an issue per package | Proposed |
+| [0034](0034-gate-pull-requests-on-new-vulnerabilities.md) | Gate pull requests on the vulnerabilities they add, and track the rest in an issue per package | Accepted |

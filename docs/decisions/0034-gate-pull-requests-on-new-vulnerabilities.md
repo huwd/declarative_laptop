@@ -1,6 +1,6 @@
 # 0034. Gate pull requests on the vulnerabilities they add, and track the rest in an issue per package
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Decided by:** @huwd
 - **Decided:** 2027-01-01
 - **Recorded:** 2027-01-01
@@ -73,7 +73,8 @@ It's left for later, after this lands: findings have no source location to ancho
 
 ### Pull requests
 
-The build job scans the closure built by the pull request as today, and also scans `main`'s package list from the restored cache, both with `.#vulnix`, the same NVD cache and no whitelist.
+The build job scans the closure built by the pull request as today, and also scans `main`'s package list from the restored cache, both with `.#vulnix` and the same NVD cache.
+The closure scan uses the whitelist only to mark which findings have a triage statement (`--show-whitelisted`), and the scan of `main`'s list uses none.
 It then fails when either is true:
 
 - a finding whose package name and CVE are not in `main`'s results has no triage statement
@@ -81,6 +82,7 @@ It then fails when either is true:
 
 The vulnix comment on the pull request lists the new findings first, then the KEV findings, then the findings `main` already has, under a note that they don't block this pull request and link to their issues.
 When no package list for `main` can be restored, there's no baseline, so the job falls back to 0006's rule and says so in the comment.
+Builds of `main` and manual runs have no baseline either, so they fail only on a KEV finding, and the nightly scan reports the rest.
 When the list comes from an older commit of `main` than the base of the pull request, the comment says which, as the package diff already does.
 
 ### The nightly scan
@@ -94,7 +96,7 @@ The nightly scan of `main` keeps one issue open per package with findings that h
 - **Closed** when none of the package's findings on `main` lacks a triage statement, with a comment saying whether a new version fixed them or a triage statement now covers them.
 
 The workflow already has `issues: write` and `contents: read` ([0008](0008-ci-without-write-access.md)).
-Nixpkgs is read through the public search and compare endpoints of GitHub's API, and a fix counts as reached `nixos-unstable` when its merge commit is an ancestor of that branch.
+Nixpkgs is read through the public search and compare endpoints of GitHub's API, and a fix counts as reached `nixos-unstable` when the head commit of the pull request, or its merge commit, is an ancestor of that branch.
 
 ### The `pre-push` hook
 

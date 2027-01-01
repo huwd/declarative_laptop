@@ -1,6 +1,6 @@
 # 0006. Fail CI on vulnerability findings unless a justified exception applies
 
-- **Status:** Accepted
+- **Status:** Superseded by [0034](0034-gate-pull-requests-on-new-vulnerabilities.md)
 - **Decided by:** @huwd
 - **Decided:** 2026-06 ([#1](https://github.com/huwd/declarative_laptop/pull/1)); enforcement fixed 2026-09-21 ([#16](https://github.com/huwd/declarative_laptop/pull/16)); whitelist rules 2026-09-22 ([#17](https://github.com/huwd/declarative_laptop/issues/17), [#35](https://github.com/huwd/declarative_laptop/pull/35))
 - **Recorded:** 2026-10-04
