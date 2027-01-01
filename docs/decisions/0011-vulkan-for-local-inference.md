@@ -1,6 +1,6 @@
 # 0011. Run local inference on the Vulkan backend rather than ROCm
 
-- **Status:** Accepted
+- **Status:** Superseded by [0032](0032-drop-the-local-ai-stack.md)
 - **Decided by:** @huwd
 - **Decided:** 2026-09-22
 - **Recorded:** 2026-10-16
