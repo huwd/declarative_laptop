@@ -311,19 +311,111 @@ jobs:
         id: triage
         run: echo "dir=$(nix build .#vuln-triage --no-link --print-out-paths)" >> "$GITHUB_OUTPUT"
 
+      # main caches the names of its closure's store paths, not the closure:
+      # most of a NixOS closure is built from this flake and is in no binary
+      # cache, so a PR runner can't fetch main's closure to diff against it
+      # (#165). Comparing names needs nothing from the store. The list is both
+      # the package diff's baseline and the vulnix gate's (ADR 0034).
+      - name: Restore main's package list
+        id: cache
+        if: github.event_name == 'pull_request'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: .main-packages.txt
+          # Cache keys are immutable, so main saves one entry per commit.
+          # Prefer the PR's exact base; fall back to the newest main build.
+          key: main-packages-${{ matrix.host }}-${{ github.event.pull_request.base.sha }}
+          restore-keys: main-packages-${{ matrix.host }}-
+
+      # The closure is scanned with the triage whitelist and --show-whitelisted,
+      # so the JSON holds every finding and whether a statement covers it. On
+      # a pull request, main's package list is scanned too, without the
+      # whitelist, as the gate's baseline (ADR 0034). Both use the same NVD
+      # data, so a record NVD published today appears on both sides.
       - name: Run vulnix against closure
         id: vulnix
+        env:
+          CLOSURE: ${{ steps.build.outputs.closure }}
+          WHITELIST: ${{ steps.triage.outputs.dir }}/vulnix.toml
+          HAVE_BASELINE: ${{ steps.cache.outputs.cache-matched-key != '' }}
         run: |
-          set +e
           # Pre-fetch vulnix first so its own build/fetch noise (nix run's
-          # "copying path" chatter) lands in this job's log instead of the
-          # captured report / PR comment.
+          # "copying path" chatter) stays out of the scan's log.
           nix build .#vulnix --no-link
           # NVD retired the legacy bulk feeds vulnix relies on; --mirror points
           # at a community-run re-host of the same nvdcve-2.0-<year>.json.gz
           # layout. See https://github.com/nix-community/vulnix/issues/171
-          nix run .#vulnix -- --cache-dir "$RUNNER_TEMP/vulnix-cache" --mirror https://vig-os.github.io/nvd-mirror/ --closure ${{ steps.build.outputs.closure }} --whitelist "${{ steps.triage.outputs.dir }}/vulnix.toml" > vulnix-report.txt 2>&1
-          echo "exit-code=$?" >> "$GITHUB_OUTPUT"
+          scan() {
+            nix run .#vulnix -- --cache-dir "$RUNNER_TEMP/vulnix-cache" --mirror https://vig-os.github.io/nvd-mirror/ --json "$@"
+          }
+          # vulnix exits 2 both for findings and for errors, so a scan counts
+          # as done when it printed a JSON list.
+          scanned() { jq -e 'type == "array"' "$1" > /dev/null 2>&1; }
+          scan --show-whitelisted --whitelist "$WHITELIST" --closure "$CLOSURE" > vulnix.json 2> vulnix.log || true
+          cat vulnix.log
+          if ! scanned vulnix.json; then
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "$HAVE_BASELINE" = true ]; then
+            python3 -I ci/vulnix-gate.py packages-json .main-packages.txt > main-packages.json
+            scan --from-file main-packages.json > vulnix-main.json 2> vulnix-main.log || true
+            cat vulnix-main.log
+            if ! scanned vulnix-main.json; then
+              echo "ok=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+          echo "ok=true" >> "$GITHUB_OUTPUT"
+
+      # The gate is advisory about KEV's availability: without the catalogue,
+      # the report says so and checks nothing against it.
+      - name: Fetch CISA's KEV catalogue
+        run: |
+          curl -sSfL --retry 3 -o kev.json https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json \
+            || echo "::warning title=CISA KEV::The catalogue couldn't be downloaded, so the vulnix gate checked nothing against it."
+
+      # On a pull request, fails on findings with no triage statement that
+      # main doesn't have, or that are in KEV; without main's list, on any
+      # such finding (ADR 0006). On main and manual runs, only on KEV: the
+      # nightly scan tracks the rest (ADR 0034). The "Enforce" step below
+      # acts on the result, after the package list is saved.
+      - name: Apply the vulnix gate
+        id: gate
+        env:
+          OK: ${{ steps.vulnix.outputs.ok }}
+          MODE: ${{ github.event_name == 'pull_request' && 'pr' || 'main' }}
+          HOST: ${{ matrix.host }}
+          MATCHED_KEY: ${{ steps.cache.outputs.cache-matched-key }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ "$OK" != true ]; then
+            {
+              echo "## 🔒 vulnix CVE scan ($HOST)"
+              echo
+              echo "vulnix failed, so nothing was checked. The end of its log:"
+              echo '```text'
+              tail -n 30 vulnix.log vulnix-main.log 2>/dev/null
+              echo '```'
+            } > vulnix-report.md
+            echo "pass=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          args=(gate --scan vulnix.json --mode "$MODE" --host "$HOST" --kev kev.json --report vulnix-report.md)
+          if [ -f vulnix-main.json ]; then
+            baseline=${MATCHED_KEY##*-}
+            if [ "$baseline" = "$BASE_SHA" ]; then
+              note="Compared with \`main\` at $baseline, this pull request's base."
+            else
+              note="Compared with \`main\` at $baseline, the newest package list CI has, because this pull request's base ($BASE_SHA) has none."
+            fi
+            args+=(--main vulnix-main.json --baseline-note "$note")
+          fi
+          if python3 -I ci/vulnix-gate.py "${args[@]}"; then
+            echo "pass=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "pass=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Save vulnix's NVD cache (main only)
         if: >-
@@ -338,17 +430,15 @@ jobs:
         if: github.event_name == 'pull_request'
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3  # v9.0.0
         env:
-          VULNIX_REPORT_PATH: vulnix-report.txt
           HOST: ${{ matrix.host }}
         with:
           script: |
             const fs = require('fs');
             const host = process.env.HOST;
-            const report = fs.readFileSync(process.env.VULNIX_REPORT_PATH, 'utf8').trim();
+            // ci/vulnix-gate.py, or the gate step on a failed scan, writes
+            // the report starting with this heading.
             const heading = `## 🔒 vulnix CVE scan (${host})`;
-            const body = report
-              ? `${heading}\n\`\`\`\n${report}\n\`\`\``
-              : `${heading}\nNo findings.`;
+            const body = fs.readFileSync('vulnix-report.md', 'utf8').trim();
 
             const comments = await github.paginate(github.rest.issues.listComments, {
               issue_number: context.issue.number,
@@ -363,7 +453,7 @@ jobs:
                 repo: context.repo.repo,
                 body,
               });
-            } else if (report) {
+            } else {
               await github.rest.issues.createComment({
                 issue_number: context.issue.number,
                 owner: context.repo.owner,
@@ -424,10 +514,7 @@ jobs:
           HOST: ${{ matrix.host }}
         run: |
           {
-            echo "## 🔒 vulnix CVE scan ($HOST)"
-            echo '```text'
-            cat vulnix-report.txt
-            echo '```'
+            cat vulnix-report.md
             echo
             if [ -f grype-report/comment.md ]; then
               cat grype-report/comment.md
@@ -475,21 +562,6 @@ jobs:
                 body,
               });
             }
-
-      # main caches the names of its closure's store paths, not the closure:
-      # most of a NixOS closure is built from this flake and is in no binary
-      # cache, so a PR runner can't fetch main's closure to diff against it
-      # (#165). Comparing names needs nothing from the store.
-      - name: Restore main's package list
-        id: cache
-        if: github.event_name == 'pull_request'
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
-        with:
-          path: .main-packages.txt
-          # Cache keys are immutable, so main saves one entry per commit.
-          # Prefer the PR's exact base; fall back to the newest main build.
-          key: main-packages-${{ matrix.host }}-${{ github.event.pull_request.base.sha }}
-          restore-keys: main-packages-${{ matrix.host }}-
 
       - name: Generate package diff
         if: github.event_name == 'pull_request' && steps.cache.outputs.cache-matched-key != ''
@@ -562,12 +634,10 @@ jobs:
           key: main-packages-${{ matrix.host }}-${{ github.sha }}
 
       - name: Enforce vulnix result
-        if: steps.vulnix.outputs['exit-code'] != '0'
-        env:
-          VULNIX_EXIT_CODE: ${{ steps.vulnix.outputs['exit-code'] }}
+        if: steps.gate.outputs.pass != 'true'
         run: |
-          echo "vulnix reported findings or failed with exit code ${VULNIX_EXIT_CODE}"
-          exit "${VULNIX_EXIT_CODE}"
+          echo "The vulnix gate failed: see the \"Apply the vulnix gate\" step or the PR comment."
+          exit 1
 
       # Every step above passed, so record it for "Skip hosts that already
       # passed on this tree". Steps only run after earlier ones succeed, so
