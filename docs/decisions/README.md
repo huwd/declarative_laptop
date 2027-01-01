@@ -69,7 +69,7 @@ Editorial improvements can include clearer wording, typo corrections and link fi
 | [0008](0008-ci-without-write-access.md) | Keep repository-content write access out of CI and pin its tools | Accepted |
 | [0009](0009-signed-commits-and-merge-commits.md) | Approve local signing through Bitwarden and preserve signed commits when merging | Accepted |
 | [0010](0010-zellij-as-primary-multiplexer.md) | Use zellij as the primary terminal multiplexer | Accepted |
-| [0011](0011-vulkan-for-local-inference.md) | Run local inference on the Vulkan backend rather than ROCm | Accepted |
+| [0011](0011-vulkan-for-local-inference.md) | Run local inference on the Vulkan backend rather than ROCm | Superseded by [0032](0032-drop-the-local-ai-stack.md) |
 | [0012](0012-zola-documentation-site.md) | Publish the documentation as a Zola site on GitHub Pages | Accepted |
 | [0013](0013-derive-age-key-from-ssh-agent.md) | Derive the age key for dev secrets from an SSH-agent signature | Accepted |
 | [0014](0014-betterleaks-as-secret-scanner.md) | Install Betterleaks as the laptop's secret scanner | Accepted |
@@ -90,4 +90,5 @@ Editorial improvements can include clearer wording, typo corrections and link fi
 | [0029](0029-run-leaf-packages-ahead-of-nixos-unstable-not-libraries.md) | Run leaf packages ahead of nixos-unstable when there's a reason, and not libraries | Accepted |
 | [0030](0030-reuse-a-passing-build-when-only-commit-metadata-changes.md) | Reuse a passing build when only commit metadata changes | Accepted |
 | [0031](0031-record-github-advisory-aliases-in-the-triage-graph.md) | Record GitHub advisory aliases in the triage graph | Accepted |
+| [0032](0032-drop-the-local-ai-stack.md) | Drop the local AI stack until it's needed again | Accepted |
 | [0033](0033-fall-back-to-cached-nvd-data.md) | Fall back to cached NVD data when a feed can't be downloaded | Accepted |

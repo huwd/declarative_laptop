@@ -24,7 +24,6 @@ PAGES = [
     ("docs/operations.md", "guides/operations.md", None),
     ("docs/vulnerability-scans.md", "guides/vulnerability-scans.md", None),
     ("docs/vulnerability-triage.md", "guides/vulnerability-triage.md", None),
-    ("docs/local-llm.md", "guides/local-llm.md", None),
     ("HARDWARE.md", "reference/hardware.md", None),
     ("OPSEC.md", "reference/opsec.md", None),
     ("docs/decisions/README.md", "decisions/_index.md", "Decision records"),

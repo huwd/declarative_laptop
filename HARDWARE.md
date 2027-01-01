@@ -40,7 +40,7 @@ GNOME on Wayland runs well on AMD iGPU.
 ### NPU (XDNA 2 / AI accelerator)
 
 **Partial.** The NPU was not well supported on Linux when the project began.
-The configuration doesn't use it, and the [local LLM setup](docs/local-llm.md) runs on the GPU instead.
+The configuration doesn't use it.
 Check the AMDXDNA driver's upstream status before relying on it.
 
 ### Wi-Fi (AMD RZ717)

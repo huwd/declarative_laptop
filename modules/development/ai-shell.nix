@@ -1,5 +1,5 @@
 #
-# AI development shell — persistent nix shell for Claude Code, OpenCode, Codex
+# AI development shell — persistent nix shell for Claude Code, Codex
 #
 # Usage:
 #   nix develop ~/.config/nixos-config#ai
@@ -26,9 +26,6 @@ pkgs.mkShell {
     # Or use the package if available:
     # claude-code
 
-    # OpenCode — TUI for AI coding (opencode.ai)
-    # npm install -g opencode-ai
-
     # Codex — OpenAI CLI
     # npm install -g @openai/codex
 
@@ -47,7 +44,7 @@ pkgs.mkShell {
   ];
 
   shellHook = ''
-    echo "AI shell — Claude Code, OpenCode, Codex"
+    echo "AI shell — Claude Code, Codex"
     echo "Node: $(node --version) | Python: $(python3 --version)"
 
     # Ensure npm globals are on PATH

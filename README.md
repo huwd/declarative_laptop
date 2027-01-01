@@ -14,7 +14,7 @@ Shared behaviour lives in reusable modules; each machine gets its own host direc
 
 ```text
 hosts/          per-machine configuration and hardware-configuration.nix
-modules/        shared NixOS modules (desktop, apps, gaming, development, security, services, local LLMs)
+modules/        shared NixOS modules (desktop, apps, gaming, development, security, services)
 home/           Home Manager user configuration
 terminal/       terminal environment (shell, prompt, editor, multiplexer)
 packages/       packages built by this flake (the Vale prose linter)
@@ -111,7 +111,6 @@ A pull request whose files are unchanged since a passing build that day, as afte
 - [docs/operations.md](docs/operations.md): roll back, list generations, manage dev secrets, sign off an agent's commits, check an earlier configuration for vulnerabilities, and bring the Dell up to date
 - [docs/vulnerability-scans.md](docs/vulnerability-scans.md): read the vulnix and grype comments on a pull request
 - [docs/vulnerability-triage.md](docs/vulnerability-triage.md): record a triage decision about a CVE
-- [docs/local-llm.md](docs/local-llm.md): run local language models on `framework-13`
 
 ## Working with AI agents
 
