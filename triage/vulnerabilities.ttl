@@ -316,13 +316,13 @@ triage:cups-2.4.21-fixed
         """ ;
     rdfs:seeAlso <https://github.com/huwd/declarative_laptop/issues/17> .
 
-triage:ffmpeg-9.0.2-fixed
+triage:ffmpeg-9.1-fixed
     a triage:Statement ;
-    vex:product <pkg:nix/ffmpeg@9.0.2> ;
+    vex:product <pkg:nix/ffmpeg@9.1> ;
     vex:vulnerability nvd:CVE-2025-25468 , nvd:CVE-2025-25469 ;
     vex:status "fixed" ;
     vex:statusNotes """
-        CVE-2025-25468 and CVE-2025-25469 are memory leaks fixed on FFmpeg master (commit d5873b) in early 2025; the 9.0.2 release includes the fix.
+        CVE-2025-25468 and CVE-2025-25469 are memory leaks fixed on FFmpeg master (commit d5873b) in early 2025; the 9.0.2 release includes the fix, and so does 9.1.
         """ ;
     rdfs:seeAlso <https://github.com/huwd/declarative_laptop/issues/17> .
 
@@ -614,244 +614,21 @@ triage:cjson-1.7.19-compare-unused
         """ ;
     rdfs:seeAlso <https://github.com/huwd/declarative_laptop/issues/182> .
 
-triage:ffmpeg-9.0.2-unpatched
+triage:ffmpeg-9.1-filters-not-built
     a triage:Statement ;
-    vex:product <pkg:nix/ffmpeg@9.0.2> ;
-    vex:vulnerability nvd:CVE-2026-107675 , nvd:CVE-2026-107676 , nvd:CVE-2026-107677 , nvd:CVE-2026-107678 , nvd:CVE-2026-107696 , nvd:CVE-2026-125064 , nvd:CVE-2026-125065 , nvd:CVE-2026-125066 , nvd:CVE-2026-125067 , nvd:CVE-2026-125068 ,
-        nvd:CVE-2026-125069 , nvd:CVE-2026-125070 , nvd:CVE-2026-125071 , nvd:CVE-2026-125072 , nvd:CVE-2026-125073 ,
-        nvd:CVE-2026-125095 , nvd:CVE-2026-125096 , nvd:CVE-2026-125097 , nvd:CVE-2026-125098 , nvd:CVE-2026-125099 , nvd:CVE-2026-125100 , nvd:CVE-2026-125101 , nvd:CVE-2026-125102 ,
-        nvd:CVE-2026-125175 , nvd:CVE-2026-125176 , nvd:CVE-2026-125177 , nvd:CVE-2026-125178 , nvd:CVE-2026-125179 ,
-        nvd:CVE-2026-135722 , nvd:CVE-2026-135723 , nvd:CVE-2026-135725 , nvd:CVE-2026-135726 , nvd:CVE-2026-135727 , nvd:CVE-2026-135728 , nvd:CVE-2026-135729 ,
-        nvd:CVE-2026-135732 , nvd:CVE-2026-135734 , nvd:CVE-2026-135735 , nvd:CVE-2026-135737 , nvd:CVE-2026-135738 , nvd:CVE-2026-135740 , nvd:CVE-2026-135741 , nvd:CVE-2026-135744 , nvd:CVE-2026-135745 ;
-    vex:status "affected" ;
-    triage:until "2026-12-22"^^xsd:date ;
-    vex:statusNotes """
-        CVE-2026-107675/107676/107677/107678/107696 (SFTP host-key check, uninitialised metadata bytes, DASH and RTSP infinite loops, stack exhaustion on a crafted MP4) are described by NVD as affecting releases through 9.0.2, though its CPE range stops before 9.0.2, so whether 9.0.2 is really affected is unclear.
-        FFmpeg 9.1 was tagged on 2026-11-20, but nixos-unstable still ships 9.0.2.
-        CVE-2026-107660, which the 9.0.1 entry covered, is fixed in 9.0.2.
-        CVE-2026-125064 (added 2026-11-22) is a NULL pointer dereference in the G.726 decoder (libavcodec/g726.c ignores an init_get_bits() failure) on a crafted AVI with an oversized G.726 audio chunk: a crash only.
-        NVD lists it as affecting releases through 9.0.2, the fix (commit ec887b1) is on master only, and nixpkgs carries no patch for it.
-        CVE-2026-125065/125066/125067/125068 (added 2026-11-24) are the same class in the EA TGV, CLJR, VBLE and Bink decoders: each ignores an init_get_bits() failure on a crafted file with a frame of about 2^28 bytes, so a crash only.
-        Their fixes (commits 9691e4f, d40c1b1, 1206df6, 5195d6f) are on master only, and nixpkgs carries no patch for them.
-        Added on 2026-11-24, all listed by NVD as affecting releases through 9.0.2 and reached by decoding crafted media:
-        CVE-2026-125069/125070/125071/125072 are the same init_get_bits() NULL pointer dereference in the Motion Pixels, EA TQI, JV and mp3adu decoders, a crash only.
-        CVE-2026-125073 is an infinite loop in the IMC/IAC audio decoder, a hang only.
-        CVE-2026-125095 to 125102 and 125175/125176/125177/125179 leak uninitialised or stale memory into decoded frames or audio (C93, Tiertex SEQ, rawvideo, WebP alpha, GEM, OpenEXR, VMnc, TAK, Flash Screen Video 1 and 2, MSCC/SRGC, VQA), which matters only if the decoded output goes back to the attacker.
-        CVE-2026-125178 is an out-of-bounds heap read in the TDSC decoder's cursor handling, a crash or a leak into frames.
-        Also added on 2026-11-24, all listed by NVD as fixed in 9.1:
-        CVE-2026-135725 (CVSS 7.8) is a stack overflow in the native RTMP client when publishing to a hostile server (librtmp is disabled, so the native client is built).
-        CVE-2026-135726/135727/135728 are a NULL pointer dereference in RDT over RTSP, a heap leak in RFC 4175 RTP video and an integer overflow in the DASH manifest parser, each reached by connecting to a hostile server.
-        CVE-2026-135723 is a double free in the IMF Composition Playlist demuxer (built, because libxml2 is enabled) on a crafted playlist under memory pressure.
-        CVE-2026-135734/135735/135737/135738/135740/135741/135744/135745 are heap out-of-bounds reads and writes in the deflicker, an RGBA planar, tmidequalizer, signalstats, readeia608, lut2, lut1d and curves filters on high bit depth samples, up to CVSS 7.8 with possible code execution.
-        CVE-2026-135722/135732/135729 are a heap overflow in WAV output with the peak envelope enabled, an out-of-bounds read in D-10 MXF output and XML injection into WebM DASH manifests.
-        These filters and muxers run only when a filtergraph or output format names them, which desktop playback does not do, but nothing stops them being chosen on hostile media, so they are recorded as affected.
-        The fix for the 9.1 group is FFmpeg 9.1; the nixpkgs bump (NixOS/nixpkgs#590840) is open against staging and not yet reviewed.
-        All real or presumed real, and accepted as low risk: each needs ffmpeg to process hostile media or connect to a hostile server, and ffmpeg is only in the closure as a library dependency of desktop apps; no scripts or services here feed it untrusted URLs.
-        Renewed on 2026-11-22 for two weeks, because nixos-unstable still ships 9.0.2 and the highest CVSS is 8.8.
-        On 2026-11-24 the expiry was kept rather than extended, so the progress of the 9.1 bump gets checked.
-        Re-check for an ffmpeg bump in nixpkgs before this expires.
-        Re-checked on 2026-12-04: 9.1 is in staging but not yet in master or nixos-unstable, and is expected in nixos-unstable around 2026-12-22 (see triage:ffmpeg-9.0.2-unpatched-december), so this was renewed to that date.
-        Also on 2026-12-04: the "master only" notes above are out of date. The G.726, CLJR and Bink fixes were backported to release/9.1 (commits 96e6a064, 181bef5a and 90e0f583) and are in the n9.1 tag; the other fixes in this statement weren't checked individually.
-        No CVE here is in CISA's KEV catalogue (version 2026.12.04), so none is run ahead (ADR 0029).
-        """ ;
-    vex:actionStatement """
-        until nixpkgs ships a fixed ffmpeg, do not play, transcode or thumbnail media from untrusted sources with ffmpeg or apps built on it (especially RTSP, RTMP, DASH or sftp URLs, and MP4 or MKV files from unknown senders).
-        Do not run ffmpeg filters or write WAV, MXF or WebM DASH output on media from unknown senders, and do not publish to RTMP servers you do not trust.
-        Stick to media you trust.
-        """ ;
-    rdfs:seeAlso <https://github.com/huwd/declarative_laptop/issues/17> .
-
-triage:ffmpeg-9.0.2-libxevd
-    a triage:Statement ;
-    vex:product <pkg:nix/ffmpeg@9.0.2> ;
-    vex:vulnerability nvd:CVE-2026-125172 , nvd:CVE-2026-125173 ;
-    vex:status "not_affected" ;
-    vex:justification "vulnerable_code_not_present" ;
-    vex:statusNotes """
-        Out-of-bounds read and memory leak in libavcodec/libxevd.c, the wrapper for the external libxevd EVC decoder.
-        nixpkgs builds ffmpeg with --disable-libxevd, so the wrapper is not compiled in.
-        """ ;
-    rdfs:seeAlso <https://github.com/huwd/declarative_laptop/issues/17> .
-
-triage:ffmpeg-9.0.2-libzmq
-    a triage:Statement ;
-    vex:product <pkg:nix/ffmpeg@9.0.2> ;
-    vex:vulnerability nvd:CVE-2026-135733 , nvd:CVE-2026-135742 ;
-    vex:status "not_affected" ;
-    vex:justification "vulnerable_code_not_present" ;
-    vex:statusNotes """
-        An unauthenticated command socket on TCP port 5555 and a heap overflow in its recv_msg(), both in the zmq and azmq filters in libavfilter/f_zmq.c.
-        nixpkgs builds ffmpeg with --disable-libzmq, so those filters are not compiled in.
-        """ ;
-    rdfs:seeAlso <https://github.com/huwd/declarative_laptop/issues/17> .
-
-triage:ffmpeg-9.0.2-runtime-commands
-    a triage:Statement ;
-    vex:product <pkg:nix/ffmpeg@9.0.2> ;
-    vex:vulnerability nvd:CVE-2026-135736 , nvd:CVE-2026-135739 , nvd:CVE-2026-135743 ;
-    vex:status "not_affected" ;
-    vex:justification "vulnerable_code_cannot_be_controlled_by_adversary" ;
-    vex:statusNotes """
-        Heap out-of-bounds reads and writes in the deband, scale and dynaudnorm filters (up to CVSS 8.1), triggered only by runtime filter commands such as deband coupling, scale width or height with ref variables, and dynaudnorm gausssize.
-        NVD's network vector assumes the commands arrive through the zmq or azmq filter, which is not built here (--disable-libzmq).
-        The only other route is a sendcmd or asendcmd script in the filtergraph, which whoever runs ffmpeg writes, not the sender of the media.
-        """ ;
-    rdfs:seeAlso <https://github.com/huwd/declarative_laptop/issues/17> .
-
-triage:ffmpeg-9.0.2-not-built
-    a triage:Statement ;
-    vex:product <pkg:nix/ffmpeg@9.0.2> ;
-    vex:vulnerability nvd:CVE-2026-125181 , nvd:CVE-2026-125198 , nvd:CVE-2026-125262 , nvd:CVE-2026-125263 , nvd:CVE-2026-135706 ,
-        nvd:CVE-2026-125210 , nvd:CVE-2026-125211 , nvd:CVE-2026-125212 , nvd:CVE-2026-125214 , nvd:CVE-2026-125235 ,
-        nvd:CVE-2026-125238 , nvd:CVE-2026-125239 , nvd:CVE-2026-125240 , nvd:CVE-2026-125248 , nvd:CVE-2026-125256 ;
-    vex:status "not_affected" ;
-    vex:justification "vulnerable_code_not_present" ;
-    vex:statusNotes """
-        Each bug is in code that this x86_64 build does not compile, checked against the derivation's configure flags and the 9.0.2 makefiles on 2026-11-27.
-        CVE-2026-125181 (FLIC out-of-bounds write) affects big-endian builds only; the code is inside #if HAVE_BIGENDIAN in libavcodec/flicvideo.c.
-        CVE-2026-125198 (memory leak in mediacodec_wrapper.c) is in the Android MediaCodec wrapper, which configure only enables on Android.
-        CVE-2026-125262 (heap overflow in lcevcdec.c) and CVE-2026-125263 (oversized LCEVC allocations) need liblcevc_dec, and nixpkgs builds with --disable-liblcevc-dec.
-        CVE-2026-135706 (heap overflow in libavformat/libmodplug.c) is in the libmodplug demuxer, and nixpkgs builds with --disable-libmodplug.
-        The next ten were added on 2026-12-04, checked against the same configure flags, the 9.0.2 source and the encoder and decoder lists of the built ffmpeg binary.
-        CVE-2026-125210 and 125211 (heap overflow and invalid free) are in libavcodec/libaribcaption.c, and nixpkgs builds with --disable-libaribcaption.
-        CVE-2026-125238 (reachable assertion) is in libavcodec/libxevd.c, and nixpkgs builds with --disable-libxevd.
-        CVE-2026-125240 (decoder leak) is in libsvtjpegxsdec.c, and the libsvtjpegxs decoder is not enabled.
-        CVE-2026-125235 (heap overflow) is in the Intel Quick Sync encoder, libavcodec/qsvenc.c, and nixpkgs builds with --disable-libmfx and --disable-libvpl.
-        CVE-2026-125248 (GPU buffer overflow) is in the FFV1 Vulkan encoder, which is not in the build's encoder list.
-        CVE-2026-125239 (heap overflow) is in libavcodec/dxva2_hevc.c, built only for the Windows DXVA2, D3D11VA and D3D12VA hardware accelerators.
-        CVE-2026-125212 (heap overflow) is in libavcodec/videotoolboxenc.c, built only for macOS VideoToolbox.
-        CVE-2026-125256 (heap overflow) is in ff_llvidenc_diff_bytes_rvv(), RISC-V vector code built only for RISC-V.
-        CVE-2026-125214 (Blu-ray LPCM heap overflow) affects big-endian hosts only; the copy is inside #if HAVE_BIGENDIAN in libavcodec/pcm-bluray.c.
-        """ ;
-    rdfs:seeAlso <https://github.com/huwd/declarative_laptop/issues/17> .
-
-triage:ffmpeg-9.0.2-hardware-absent
-    a triage:Statement ;
-    vex:product <pkg:nix/ffmpeg@9.0.2> ;
-    vex:vulnerability nvd:CVE-2026-125191 , nvd:CVE-2026-125265 , nvd:CVE-2026-125270 ,
-        nvd:CVE-2026-125208 , nvd:CVE-2026-125219 , nvd:CVE-2026-125242 ;
-    vex:status "not_affected" ;
-    vex:justification "vulnerable_code_not_in_execute_path" ;
-    vex:statusNotes """
-        CVE-2026-125265 is a use-after-free in the NVDEC hardware decoder (libavcodec/nvdec.c), which runs only on an NVIDIA GPU.
-        CVE-2026-125191 (deadlock) and CVE-2026-125270 (heap out-of-bounds read) are in the V4L2 memory-to-memory codec wrapper (libavcodec/v4l2_buffers.c), which runs only with a V4L2 hardware codec device.
-        Both are compiled in (--enable-nvdec, --enable-v4l2-m2m), but neither host has that hardware.
-        On 2026-11-27 the framework-13 had only an AMD GPU and two uvcvideo webcam nodes as its V4L2 devices.
-        The dell-xps-13-9343 has Intel Broadwell graphics and no NVIDIA GPU or V4L2 codec; that comes from the model, not from checking the machine.
-        Added on 2026-12-04: CVE-2026-125208 (out-of-bounds write) is in the same V4L2 wrapper, in v4l2_buffer_swframe_to_buf().
-        CVE-2026-125219 (heap overflow in vdpau_hevc.c) and CVE-2026-125242 (leak in vdpau.c) are in the VDPAU hardware decoder, which is compiled in (--enable-vdpau) but needs a VDPAU driver.
-        Neither host has one: on 2026-12-04 the framework-13 had no /run/opengl-driver/lib/vdpau directory, only the radeonsi VA-API driver, and this configuration installs no extra graphics drivers on either host.
-        Revisit this if either host gains an NVIDIA GPU, a V4L2 codec device or a VDPAU driver.
-        """ ;
-    rdfs:seeAlso <https://github.com/huwd/declarative_laptop/issues/17> .
-
-triage:ffmpeg-9.0.2-32-bit-only
-    a triage:Statement ;
-    vex:product <pkg:nix/ffmpeg@9.0.2> ;
-    vex:vulnerability nvd:CVE-2026-125213 , nvd:CVE-2026-125222 , nvd:CVE-2026-125227 , nvd:CVE-2026-125251 , nvd:CVE-2026-125253 ;
-    vex:status "not_affected" ;
-    vex:justification "vulnerable_code_cannot_be_controlled_by_adversary" ;
-    vex:statusNotes """
-        Each is an integer overflow that NVD describes as reachable only on 32-bit builds, where a size calculation wraps at 2^32 and undersizes a buffer.
-        CVE-2026-125213 (PSD decoder), 125222 (Hap decoder), 125227 (cbs_jpeg_write_scan), 125251 (VVC reference picture lists) and 125253 (cbs_vp9 superframe index).
-        The x86_64 ffmpeg builds use 64-bit size types, so crafted input cannot make the calculation wrap in them.
-        Corrected on 2026-12-04: the closure also has a 32-bit (i686) ffmpeg-headless 9.0.2, pulled in only by the 32-bit PipeWire that services.pipewire.alsa.support32Bit adds for 32-bit games. The overflow is possible in principle there, but that build only handles a 32-bit game's own audio.
-        Checked against the NVD descriptions on 2026-12-04.
-        """ ;
-    rdfs:seeAlso <https://github.com/huwd/declarative_laptop/pull/163> .
-
-triage:ffmpeg-9.0.2-unpatched-november
-    a triage:Statement ;
-    vex:product <pkg:nix/ffmpeg@9.0.2> ;
-    vex:vulnerability nvd:CVE-2026-125103 , nvd:CVE-2026-125104 , nvd:CVE-2026-125170 , nvd:CVE-2026-125171 , nvd:CVE-2026-125180 , nvd:CVE-2026-125182 , nvd:CVE-2026-125183 , nvd:CVE-2026-125184 ,
-        nvd:CVE-2026-125185 , nvd:CVE-2026-125190 , nvd:CVE-2026-125192 , nvd:CVE-2026-125193 , nvd:CVE-2026-125197 , nvd:CVE-2026-125264 , nvd:CVE-2026-125266 , nvd:CVE-2026-125268 ,
-        nvd:CVE-2026-135704 , nvd:CVE-2026-135707 , nvd:CVE-2026-135710 , nvd:CVE-2026-135718 , nvd:CVE-2026-135719 , nvd:CVE-2026-135724 , nvd:CVE-2026-135730 ,
-        nvd:CVE-2026-135703 , nvd:CVE-2026-135708 , nvd:CVE-2026-135717 ,
-        nvd:CVE-2026-125186 , nvd:CVE-2026-125187 , nvd:CVE-2026-125188 , nvd:CVE-2026-125189 , nvd:CVE-2026-125194 , nvd:CVE-2026-125195 , nvd:CVE-2026-125196 , nvd:CVE-2026-125258 ,
-        nvd:CVE-2026-125259 , nvd:CVE-2026-125260 , nvd:CVE-2026-125261 , nvd:CVE-2026-125269 , nvd:CVE-2026-135709 , nvd:CVE-2026-135711 , nvd:CVE-2026-135712 , nvd:CVE-2026-135716 , nvd:CVE-2026-135731 ;
-    vex:status "affected" ;
-    triage:until "2026-12-22"^^xsd:date ;
-    vex:statusNotes """
-        These 43 first appeared in the vulnix scan on 2026-11-27, and NVD lists all of them as affecting 9.0.2.
-        The 1251xx and 1252xx group is listed as affecting releases through 9.0.2, and the 1357xx group as fixed in 9.1.
-        Decoding crafted media reaches 23 of them, all in the decoders and demuxers built here:
-        CVE-2026-125103/125170/125184/125190/125192/125266/125268 and 135704/135707/135710/135719/135730 leak uninitialised heap or stack memory into decoded or demuxed output (MPEG-4 ALS, TGA, CamStudio, MVC2, DXA, SANM, CineForm HD, MXG, NIST SPHERE, Sierra VMD, VPK), which matters only if that output goes back to the attacker.
-        CVE-2026-125171/125182/125193/125197 and 135718 are out-of-bounds reads (Musepack SV7, Cook, bitpacked UYVY, LCL, DVD-Video menu audio), up to CVSS 6.1, so a crash or a heap leak.
-        CVE-2026-125104/125180/125183/125264 exhaust memory or CPU (APE, EXIF, HEVC PPS, JPEG XL), and CVE-2026-125185 and 135724 crash on a division by zero or a NULL pointer (AFGS1 film grain, HEIF tile grids): denial of service only.
-        Connecting to a hostile server reaches 3 of them: CVE-2026-135703 and 135717 leak stale memory through the RTP ASF and Opus parsers, and CVE-2026-135708 lets a hostile WHIP server truncate local files through a file: URL in its Location header (the WHIP muxer is built, with DTLS from GnuTLS).
-        The other 17 run only when the person running ffmpeg chooses that encoder, muxer or bitstream filter, not when the media is played:
-        CVE-2026-125259 (prores_ks, CVSS 7.8), 125260 (OpenEXR RLE), 125196 (APV through liboapv, which is enabled), 125269 (h264_metadata with display_orientation=insert) and 135709 (Ogg) are heap overflows or a double free, up to CVSS 7.8.
-        CVE-2026-125186/125187/125188/125189/125194/125195/125258/125261 and 135711/135712/135716/135731 are crashes, assertion failures, heap leaks or XML injection in the dts2pts, lcevc_metadata and dovi_rpu filters, the TTA, prores_aw, PCM DVD, ADPCM MS and SGI encoders, and the TTML, image2, NUT and VC-2 RTP muxers.
-        The fix is FFmpeg 9.1, whose nixpkgs bump (NixOS/nixpkgs#590840) merged into staging on 2026-11-26 but has not reached nixos-unstable.
-        All accepted as low risk, for the same reasons as triage:ffmpeg-9.0.2-unpatched: ffmpeg is only in the closure as a library dependency of desktop apps, and no scripts or services here feed it untrusted media or URLs.
-        The expiry matches that statement's, so both get re-checked together.
-        Re-check whether ffmpeg 9.1 has reached nixos-unstable before this expires.
-        Re-checked on 2026-12-04: 9.1 is in staging but not yet in master or nixos-unstable, and is expected in nixos-unstable around 2026-12-22 (see triage:ffmpeg-9.0.2-unpatched-december), so this was renewed to that date.
-        """ ;
-    vex:actionStatement """
-        until nixpkgs ships ffmpeg 9.1, do not play, transcode or thumbnail media from untrusted sources with ffmpeg or apps built on it, and do not connect it to RTSP or RTP sources you do not trust.
-        Do not publish to WHIP endpoints you do not trust.
-        Do not transcode media from unknown senders to ProRes, OpenEXR, SGI, APV, TTA, PCM DVD, ADPCM, Ogg, NUT, TTML, image sequences or RTP, and do not run bitstream filters on it.
-        """ ;
-    rdfs:seeAlso <https://github.com/huwd/declarative_laptop/issues/17> .
-
-triage:ffmpeg-9.0.2-unpatched-december
-    a triage:Statement ;
-    vex:product <pkg:nix/ffmpeg@9.0.2> ;
-    vex:vulnerability nvd:CVE-2026-125199 , nvd:CVE-2026-125203 , nvd:CVE-2026-125205 , nvd:CVE-2026-125207 , nvd:CVE-2026-125220 , nvd:CVE-2026-125221 , nvd:CVE-2026-125223 , nvd:CVE-2026-125224 ,
-        nvd:CVE-2026-125226 , nvd:CVE-2026-125231 , nvd:CVE-2026-125236 , nvd:CVE-2026-125241 , nvd:CVE-2026-125243 , nvd:CVE-2026-125247 , nvd:CVE-2026-125254 ,
-        nvd:CVE-2026-125201 , nvd:CVE-2026-125202 , nvd:CVE-2026-125237 , nvd:CVE-2026-125245 , nvd:CVE-2026-125249 , nvd:CVE-2026-125252 , nvd:CVE-2026-125255 ,
-        nvd:CVE-2026-135705 , nvd:CVE-2026-135713 , nvd:CVE-2026-135714 ,
-        nvd:CVE-2026-125200 , nvd:CVE-2026-125204 , nvd:CVE-2026-125206 , nvd:CVE-2026-125215 , nvd:CVE-2026-125216 , nvd:CVE-2026-125217 , nvd:CVE-2026-125218 , nvd:CVE-2026-125225 ,
-        nvd:CVE-2026-125229 , nvd:CVE-2026-125230 , nvd:CVE-2026-125232 , nvd:CVE-2026-125233 , nvd:CVE-2026-125234 , nvd:CVE-2026-125246 , nvd:CVE-2026-125250 , nvd:CVE-2026-125257 ,
-        nvd:CVE-2026-135715 , nvd:CVE-2026-135721 , nvd:CVE-2026-137908 , nvd:CVE-2026-137909 , nvd:CVE-2026-137910 , nvd:CVE-2026-137911 ;
-    vex:status "affected" ;
-    triage:until "2026-12-22"^^xsd:date ;
-    vex:statusNotes """
-        These 47 first appeared in the vulnix scan on 2026-12-04, from the NVD mirror's latest feed.
-        NVD lists the 1251xx and 1252xx group as affecting releases through 9.0.2, and the 1357xx and 1379xx groups as fixed in 9.1.
-        Each component named below is in this build, checked against the encoder, decoder, bitstream filter, muxer, demuxer and protocol lists of the built ffmpeg binary.
-        Decoding crafted media reaches 15 of them.
-        CVE-2026-125203 (CVSS 7.8) is a heap overflow in the Cook (RealMedia audio) decoder, and CVE-2026-125241 (CVSS 7.0) is a heap overflow in the FLIC decoder with negative-stride frames: the two that could corrupt memory.
-        CVE-2026-125243 and 125247 leak uninitialised memory into decoded JPEG-LS and DNG frames, which matters only if that output goes back to the attacker.
-        CVE-2026-125199/125205/125207/125220/125221/125223/125224/125226/125231/125236/125254 are leaks, unbounded allocations, a deadlock, deep recursion, CPU exhaustion, a NULL pointer and a division by zero (VC-1, AV1 OBU, Interplay ACM, Mimic, FLAC parser, VP9, Vorbis parser, SBaGen, ADX, VVC): denial of service only.
-        Hardware-accelerated decoding reaches 7, through VA-API (the radeonsi driver is installed) or Vulkan (RADV).
-        CVE-2026-125202 (VA-API HEVC, CVSS 7.0), 125201 (Vulkan AV1, CVSS 7.0) and 125249 (Vulkan slice buffer, needs over 2 GiB of slice data per frame) are heap overflows; 125255 is a use-after-free in the MJPEG hardware path; 125237/125245/125252 are an assertion failure and leaks.
-        They run only when an app asks ffmpeg for hardware decoding, as browsers and video players can.
-        Connecting to a hostile server reaches 3: CVE-2026-135705 (stack out-of-bounds read on an RTSP DESCRIBE response or a crafted .sdp file), 135713 (NULL pointer from an MMS server) and 135714 (uninitialised memory leaked by an RTMP server).
-        The other 22 run only when the person running ffmpeg chooses that encoder, muxer or bitstream filter, not when media is played.
-        CVE-2026-125229 (Huffyuv), 125233 (DVB subtitles) and 125250 (GIF) are heap overflows at CVSS 7.8, and 125204 (libwebp), 125218 (APNG) and 125257 (Nellymoser) are heap overflows at CVSS 7.0.
-        CVE-2026-125200/125206/125215/125216/125217/125225/125230/125232/125234/125246 and 135715/135721/137908/137909/137910/137911 are leaks, out-of-bounds reads, NULL pointers, an infinite loop or crashes in the libx265, ProRes, DPX, RoQ DPCM, MPEG-4 and MPEG-2, WavPack, libsvtav1, XSUB, PCX and XWD encoders, the dovi_rpu, aac_adtstoasc, pcm_rechunk and JPEG CBS bitstream filters, and the AVIF and VC-2 RTP muxers.
-        None is in CISA's KEV catalogue, checked on 2026-12-04.
-        The fix is FFmpeg 9.1 (NixOS/nixpkgs#590840), which merged into staging on 2026-11-26 but on 2026-12-04 was not yet in staging-next or master.
-        The staging-next cycle opened on 2026-12-04 (NixOS/nixpkgs#597473) only carries the 26.11 fixes, so 9.1 waits for the next full cycle.
-        Recent full cycles started about every three weeks and took 7 to 9 days to reach master, which puts 9.1 in nixos-unstable around 2026-12-22; the holidays may delay it.
-        All accepted as low risk, for the same reasons as triage:ffmpeg-9.0.2-unpatched: ffmpeg is only in the closure as a library dependency of desktop apps, and no scripts or services here feed it untrusted media or URLs.
-        The expiry matches the other ffmpeg statements, so all three get re-checked together.
-        Re-check whether ffmpeg 9.1 has reached nixos-unstable before this expires.
-        """ ;
-    vex:actionStatement """
-        until nixpkgs ships ffmpeg 9.1, do not play, transcode or thumbnail media from untrusted sources with ffmpeg or apps built on it, especially RealMedia, FLIC, HEVC and AV1 files from unknown senders.
-        Do not connect it to RTSP, MMS or RTMP servers you do not trust, and do not open .sdp files from unknown senders.
-        Do not transcode media from unknown senders to Huffyuv, DVB subtitles, GIF, WebP, APNG, Nellymoser, ProRes, DPX, WavPack, PCX, XWD, AVIF or RTP, and do not run bitstream filters on it.
-        """ ;
-    rdfs:seeAlso <https://github.com/huwd/declarative_laptop/pull/163> .
-
-triage:ffmpeg-9.0.2-filters-not-built
-    a triage:Statement ;
-    vex:product <pkg:nix/ffmpeg@9.0.2> ;
+    vex:product <pkg:nix/ffmpeg@9.1> ;
     vex:vulnerability nvd:CVE-2026-151022 , nvd:CVE-2026-151027 ;
     vex:status "not_affected" ;
     vex:justification "vulnerable_code_not_present" ;
     vex:statusNotes """
         CVE-2026-151022 is a NULL pointer dereference in the LADSPA filter (libavfilter/af_ladspa.c), and nixpkgs builds ffmpeg with --disable-ladspa.
         CVE-2026-151027 is uninitialised memory in the drawvg filter (libavfilter/vf_drawvg.c), which configure builds only with cairo, and nixpkgs builds with --disable-cairo.
-        Neither filter is in the filter list of the built ffmpeg 9.0.2 binary, checked on 2026-12-20.
+        Neither filter is in the filter list of the built ffmpeg 9.0.2 binary, checked on 2026-12-20, or of the built 9.1, which still has --disable-ladspa and --disable-cairo, checked on 2027-01-01.
         """ .
 
-triage:ffmpeg-9.0.2-filters-december
+triage:ffmpeg-9.1-filters-december
     a triage:Statement ;
-    vex:product <pkg:nix/ffmpeg@9.0.2> ;
+    vex:product <pkg:nix/ffmpeg@9.1> ;
     vex:vulnerability nvd:CVE-2026-151018 , nvd:CVE-2026-151019 , nvd:CVE-2026-151020 , nvd:CVE-2026-151021 , nvd:CVE-2026-151023 , nvd:CVE-2026-151024 , nvd:CVE-2026-151025 ,
         nvd:CVE-2026-151026 , nvd:CVE-2026-151028 , nvd:CVE-2026-151029 , nvd:CVE-2026-151030 , nvd:CVE-2026-151031 , nvd:CVE-2026-151032 , nvd:CVE-2026-151033 ,
         nvd:CVE-2026-151034 , nvd:CVE-2026-151035 , nvd:CVE-2026-151036 , nvd:CVE-2026-151037 , nvd:CVE-2026-151038 , nvd:CVE-2026-151039 , nvd:CVE-2026-151040 ,
@@ -860,15 +637,15 @@ triage:ffmpeg-9.0.2-filters-december
     triage:until "2027-01-17"^^xsd:date ;
     vex:statusNotes """
         These 26 were published on 2026-12-13 and first appeared in the vulnix scan on 2026-12-19.
-        All are in libavfilter filters, all have a local attack vector, and NVD lists all of them as affecting releases through 9.1, so the FFmpeg 9.1 bump that the other ffmpeg statements wait for does not fix them.
-        Each filter named below is in the filter list of the built ffmpeg 9.0.2 binary, checked on 2026-12-20.
+        All are in libavfilter filters, all have a local attack vector, and NVD lists all of them as affecting releases through 9.1, so the FFmpeg 9.1 bump that the other ffmpeg statements waited for does not fix them. vulnix still reported all 28 on 9.1 on 2027-01-01.
+        Each filter named below is in the filter list of the built ffmpeg 9.0.2 binary, checked on 2026-12-20, and of the built 9.1, checked on 2027-01-01.
         Ten are heap out-of-bounds writes or an invalid free at CVSS 7.0, with possible code execution: CVE-2026-151019 (drawgraph), 151021 (v360 stereo output), 151025 (stereo3d), 151029 (showfreqs), 151034 (showvolume), 151035 (removelogo), 151036 (waveform), 151040 (headphone), and 151041 and 151042 (dctdnoiz).
         The other 16 are out-of-bounds reads, NULL pointers, CPU exhaustion or uninitialised memory leaked into output, up to CVSS 6.1, in the tremolo, v360, flanger, vibrato, mcompand, vaguedenoiser (built, because ffmpeg is built with --enable-gpl), headphone, drawtext, aecho, hflip, smartblur, removegrain, swapuv, histogram and movie filters.
         A filter runs only when a filtergraph names it, which playing or thumbnailing media does not do.
         Most can then be triggered by crafted media alone, such as a high sample rate, a tiny or 1-pixel-wide frame, or unusual channel layouts; the rest also need options that whoever writes the filtergraph chooses (v360 out_stereo, mcompand args, showfreqs channels, aecho delay, removelogo mask, dctdnoiz overlap, histogram components).
         Nothing on either host builds a filtergraph from these filters, but nothing would stop one being run on hostile media, so they are recorded as affected, as the earlier filter CVEs in triage:ffmpeg-9.0.2-unpatched were.
         None is in CISA's KEV catalogue (version 2026.12.18), and no fixed release exists, so there is nothing to run ahead (ADR 0029).
-        Accepted as low risk for four weeks, longer than the other ffmpeg statements because no fix is expected sooner.
+        Moved from 9.0.2 to 9.1 on 2027-01-01 with the same expiry. Accepted as low risk for four weeks, longer than the other ffmpeg statements because no fix is expected sooner.
         Before this expires, check whether a fixed FFmpeg release exists and whether nixpkgs ships it.
         """ ;
     vex:actionStatement """
