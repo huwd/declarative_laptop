@@ -194,6 +194,20 @@ triage:avahi
         """ ;
     rdfs:seeAlso <https://github.com/huwd/declarative_laptop/issues/17> .
 
+triage:busybox-1.37.0-applets-not-built
+    a triage:Statement ;
+    vex:product <pkg:nix/busybox@1.37.0> ;
+    vex:vulnerability nvd:CVE-2025-60876 , nvd:CVE-2025-46394 ;
+    vex:status "not_affected" ;
+    vex:justification "vulnerable_code_not_present" ;
+    vex:statusNotes """
+        CVE-2025-60876 is header injection in BusyBox's wget applet, and CVE-2025-46394 is filenames hidden from a listing by BusyBox's tar applet.
+        The only busybox in the framework-13 closure is the minimal build Nix uses as /bin/sh in its build sandbox, reached through nix and the tools that link it (cachix, devenv, nixd, nix-direnv).
+        It has only the ash and sh applets: `busybox wget` and `busybox tar` both answer "applet not found" (checked on 2027-01-01).
+        Re-check this if a full busybox joins the closure.
+        """ ;
+    rdfs:seeAlso <https://github.com/huwd/declarative_laptop/pull/208> .
+
 triage:cjson
     a triage:Statement ;
     vex:product <pkg:nix/cjson> ;
