@@ -104,18 +104,6 @@ triage:malcontent
         """ ;
     rdfs:seeAlso <https://github.com/huwd/declarative_laptop/issues/17> .
 
-triage:ninja-1.13.2
-    a triage:Statement ;
-    vex:product <pkg:nix/ninja@1.13.2> ;
-    vex:vulnerability nvd:CVE-2021-4336 ;
-    vex:status "not_affected" ;
-    vex:justification "component_not_present" ;
-    vex:statusNotes """
-        NVD CPE false positive: CVE-2021-4336 is an SQL injection in ITRS Group's monitor-ninja, a PHP monitoring web app, affected before 2021.11.30.
-        It is unrelated to the Ninja build system. vulnix reads 1.13.2 as lower than that date.
-        On framework-13 it is reached only through open-webui and python3.14-torch.
-        """ .
-
 triage:obsidian
     a triage:Statement ;
     vex:product <pkg:nix/obsidian> ;
@@ -158,17 +146,6 @@ triage:thrift-0.24.0
         Facebook Thrift (Meta's fbthrift, date-versioned YYYY.MM.DD.NN) SSL cert validation bug — unrelated codebase from Apache Thrift 0.x, same false positive already identified under thrift-0.22.0. framework-13 resolves thrift to 0.24.0 (dell-xps-13-9343 still resolves 0.22.0); the other 25 CVEs whitelisted under thrift-0.22.0 no longer apply here — 0.24.0 already contains those fixes, so vulnix doesn't flag them.
         """ ;
     rdfs:seeAlso <https://github.com/huwd/declarative_laptop/pull/60> .
-
-triage:thrift-0.25.0
-    a triage:Statement ;
-    vex:product <pkg:nix/thrift@0.25.0> ;
-    vex:vulnerability nvd:CVE-2021-24028 ;
-    vex:status "not_affected" ;
-    vex:justification "component_not_present" ;
-    vex:statusNotes """
-        NVD CPE false positive, the same one recorded under thrift-0.24.0: CVE-2021-24028 is Facebook Thrift (Meta's fbthrift, date-versioned YYYY.MM.DD.NN), affected before 2021.02.22.00, an unrelated codebase from Apache Thrift 0.x. vulnix reads 0.25.0 as lower than a 2021 date.
-        On framework-13 it is reached only through open-webui, python3.14-pyarrow and arrow-cpp.
-        """ .
 
 triage:zlib
     a triage:Statement ;
@@ -635,91 +612,6 @@ triage:cjson-1.7.19-compare-unused
         Re-check this if another package that links libcjson joins the closure.
         """ ;
     rdfs:seeAlso <https://github.com/huwd/declarative_laptop/issues/182> .
-
-triage:nltk-3.10.3-not-loaded
-    a triage:Statement ;
-    vex:product <pkg:pypi/nltk@3.10.3> ;
-    vex:vulnerability
-        nvd:CVE-2026-81726 ,
-        nvd:CVE-2026-126295 ,
-        nvd:CVE-2026-126296 ,
-        nvd:CVE-2026-126297 ,
-        nvd:CVE-2026-126298 ,
-        nvd:CVE-2026-126299 ,
-        nvd:CVE-2026-126300 ,
-        nvd:CVE-2026-126301 ,
-        nvd:CVE-2026-126302 ,
-        nvd:CVE-2026-126303 ,
-        nvd:CVE-2026-126304 ,
-        nvd:CVE-2026-128134 ,
-        nvd:CVE-2026-128135 ,
-        nvd:CVE-2026-128136 ,
-        nvd:CVE-2026-128137 ,
-        nvd:CVE-2026-128138 ,
-        nvd:CVE-2026-128139 ,
-        nvd:CVE-2026-128140 ,
-        nvd:CVE-2026-129221 ,
-        nvd:CVE-2026-129222 ,
-        nvd:CVE-2026-129223 ,
-        nvd:CVE-2026-129224 ,
-        nvd:CVE-2026-129225 ,
-        nvd:CVE-2026-129226 ,
-        nvd:CVE-2026-129227 ,
-        nvd:CVE-2026-129228 ,
-        nvd:CVE-2026-129229 ,
-        nvd:CVE-2026-129230 ,
-        nvd:CVE-2026-129231 ,
-        nvd:CVE-2026-129232 ,
-        nvd:CVE-2026-129233 ,
-        nvd:CVE-2026-129234 ,
-        <https://github.com/advisories/GHSA-j456-xh4h-cpf2> ;
-    vex:status "not_affected" ;
-    vex:justification "vulnerable_code_not_in_execute_path" ;
-    vex:statusNotes """
-        Every NLTK advisory fixed in 3.10.4 (33, published from 2026-10-27), including the critical JVM sandbox bypass in java() (CVE-2026-128138).
-        open-webui 0.13.4 is the only package that depends on nltk, and checked on 2026-12-04 none of its 327 Python files imports it.
-        The only code in the closure that imports nltk is in langchain-text-splitters 1.2.0: NLTKTextSplitter, and HTMLSemanticPreservingSplitter's stopword removal, both of which import it inside their methods, not when the module loads.
-        open-webui's retrieval router uses only the RecursiveCharacter, Token and MarkdownHeader splitters, so nltk is installed but never imported.
-        The closure also has no JVM, so the java() bypass couldn't run even if nltk were loaded.
-        grype reports these by GHSA ID, so each CVE's advisory is listed below as an alias.
-        Nixpkgs' update to 3.10.4 (NixOS/nixpkgs#591577) was still a draft on 2026-12-04.
-        Re-check this when open-webui updates, or if its text splitter setting gains an NLTK option.
-        """ ;
-    rdfs:seeAlso <https://github.com/NixOS/nixpkgs/pull/591577> .
-
-# The GitHub advisory for each nltk CVE above, as grype reports them.
-nvd:CVE-2026-81726 skos:exactMatch <https://github.com/advisories/GHSA-8mgp-746c-j5xp> .
-nvd:CVE-2026-126295 skos:exactMatch <https://github.com/advisories/GHSA-fg9w-wfp5-j933> .
-nvd:CVE-2026-126296 skos:exactMatch <https://github.com/advisories/GHSA-59f9-gqg8-mqpj> .
-nvd:CVE-2026-126297 skos:exactMatch <https://github.com/advisories/GHSA-v8f3-6phw-6mh9> .
-nvd:CVE-2026-126298 skos:exactMatch <https://github.com/advisories/GHSA-r53h-rw34-8h97> .
-nvd:CVE-2026-126299 skos:exactMatch <https://github.com/advisories/GHSA-89p3-fcch-88ph> .
-nvd:CVE-2026-126300 skos:exactMatch <https://github.com/advisories/GHSA-ffr9-mgrr-wcvr> .
-nvd:CVE-2026-126301 skos:exactMatch <https://github.com/advisories/GHSA-gpwc-27cw-rh9r> .
-nvd:CVE-2026-126302 skos:exactMatch <https://github.com/advisories/GHSA-xmfg-f9cm-w86q> .
-nvd:CVE-2026-126303 skos:exactMatch <https://github.com/advisories/GHSA-8fx7-8jr8-84rv> .
-nvd:CVE-2026-126304 skos:exactMatch <https://github.com/advisories/GHSA-qg35-44qx-7vrr> .
-nvd:CVE-2026-128134 skos:exactMatch <https://github.com/advisories/GHSA-7mxv-7h3q-9324> .
-nvd:CVE-2026-128135 skos:exactMatch <https://github.com/advisories/GHSA-wr3g-j6qj-xpgh> .
-nvd:CVE-2026-128136 skos:exactMatch <https://github.com/advisories/GHSA-c59x-vh6j-3w8v> .
-nvd:CVE-2026-128137 skos:exactMatch <https://github.com/advisories/GHSA-g58v-j9g9-5gfg> .
-nvd:CVE-2026-128138 skos:exactMatch <https://github.com/advisories/GHSA-x8q7-6c7m-52gw> .
-nvd:CVE-2026-128139 skos:exactMatch <https://github.com/advisories/GHSA-j8g8-j4j7-8j54> .
-nvd:CVE-2026-128140 skos:exactMatch <https://github.com/advisories/GHSA-pcm8-fqjx-rvx8> .
-nvd:CVE-2026-129221 skos:exactMatch <https://github.com/advisories/GHSA-9ffx-rrgx-mhgx> .
-nvd:CVE-2026-129222 skos:exactMatch <https://github.com/advisories/GHSA-rh8m-wqhc-qmrf> .
-nvd:CVE-2026-129223 skos:exactMatch <https://github.com/advisories/GHSA-8846-p9w9-5frf> .
-nvd:CVE-2026-129224 skos:exactMatch <https://github.com/advisories/GHSA-3h95-x772-4765> .
-nvd:CVE-2026-129225 skos:exactMatch <https://github.com/advisories/GHSA-xfcv-m889-fmqg> .
-nvd:CVE-2026-129226 skos:exactMatch <https://github.com/advisories/GHSA-w3pv-xfw4-ghr7> .
-nvd:CVE-2026-129227 skos:exactMatch <https://github.com/advisories/GHSA-63wh-5r5m-wxr7> .
-nvd:CVE-2026-129228 skos:exactMatch <https://github.com/advisories/GHSA-f2h2-f4fc-p978> .
-nvd:CVE-2026-129229 skos:exactMatch <https://github.com/advisories/GHSA-32p6-cwhc-8r78> .
-nvd:CVE-2026-129230 skos:exactMatch <https://github.com/advisories/GHSA-53pg-5qp8-mhvr> .
-nvd:CVE-2026-129231 skos:exactMatch <https://github.com/advisories/GHSA-q4c8-9gwf-255x> .
-nvd:CVE-2026-129232 skos:exactMatch <https://github.com/advisories/GHSA-cj8f-5fp3-6m88> .
-nvd:CVE-2026-129233 skos:exactMatch <https://github.com/advisories/GHSA-w674-vqhw-g3pg> .
-nvd:CVE-2026-129234 skos:exactMatch <https://github.com/advisories/GHSA-cc5r-64rf-75hg> .
 
 triage:cups-2.4.20-cupsd-not-running
     a triage:Statement ;
