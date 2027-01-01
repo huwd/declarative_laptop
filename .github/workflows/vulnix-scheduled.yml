@@ -69,9 +69,9 @@ jobs:
           WHITELIST: ${{ steps.triage.outputs.dir }}/vulnix.toml
         run: |
           set +e
-          nix build --inputs-from . nixpkgs#vulnix --no-link
+          nix build .#vulnix --no-link
           # Same mirror as build.yml and the justfile.
-          nix run --inputs-from . nixpkgs#vulnix -- --cache-dir "$RUNNER_TEMP/vulnix-cache" --mirror https://vig-os.github.io/nvd-mirror/ --closure "$CLOSURE" --whitelist "$WHITELIST" > vulnix-report.txt 2>&1
+          nix run .#vulnix -- --cache-dir "$RUNNER_TEMP/vulnix-cache" --mirror https://vig-os.github.io/nvd-mirror/ --closure "$CLOSURE" --whitelist "$WHITELIST" > vulnix-report.txt 2>&1
           echo "exit-code=$?" >> "$GITHUB_OUTPUT"
 
       - name: Save vulnix's NVD cache

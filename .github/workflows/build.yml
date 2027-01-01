@@ -318,11 +318,11 @@ jobs:
           # Pre-fetch vulnix first so its own build/fetch noise (nix run's
           # "copying path" chatter) lands in this job's log instead of the
           # captured report / PR comment.
-          nix build --inputs-from . nixpkgs#vulnix --no-link
+          nix build .#vulnix --no-link
           # NVD retired the legacy bulk feeds vulnix relies on; --mirror points
           # at a community-run re-host of the same nvdcve-2.0-<year>.json.gz
           # layout. See https://github.com/nix-community/vulnix/issues/171
-          nix run --inputs-from . nixpkgs#vulnix -- --cache-dir "$RUNNER_TEMP/vulnix-cache" --mirror https://vig-os.github.io/nvd-mirror/ --closure ${{ steps.build.outputs.closure }} --whitelist "${{ steps.triage.outputs.dir }}/vulnix.toml" > vulnix-report.txt 2>&1
+          nix run .#vulnix -- --cache-dir "$RUNNER_TEMP/vulnix-cache" --mirror https://vig-os.github.io/nvd-mirror/ --closure ${{ steps.build.outputs.closure }} --whitelist "${{ steps.triage.outputs.dir }}/vulnix.toml" > vulnix-report.txt 2>&1
           echo "exit-code=$?" >> "$GITHUB_OUTPUT"
 
       - name: Save vulnix's NVD cache (main only)

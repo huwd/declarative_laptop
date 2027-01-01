@@ -91,3 +91,4 @@ Editorial improvements can include clearer wording, typo corrections and link fi
 | [0030](0030-reuse-a-passing-build-when-only-commit-metadata-changes.md) | Reuse a passing build when only commit metadata changes | Accepted |
 | [0031](0031-record-github-advisory-aliases-in-the-triage-graph.md) | Record GitHub advisory aliases in the triage graph | Accepted |
 | [0032](0032-drop-the-local-ai-stack.md) | Drop the local AI stack until it's needed again | Accepted |
+| [0033](0033-fall-back-to-cached-nvd-data.md) | Fall back to cached NVD data when a feed can't be downloaded | Accepted |
