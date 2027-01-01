@@ -1,0 +1,150 @@
+diff --git a/src/vulnix/nvd.py b/src/vulnix/nvd.py
+index cc59621..15ddec6 100644
+--- a/src/vulnix/nvd.py
++++ b/src/vulnix/nvd.py
+@@ -123,16 +123,69 @@ class NVD:
+         return self.available_archives
+ 
+     def update(self):
+-        """Download archives (if changed) and add CVEs to database."""
++        """Download archives (if changed) and add CVEs to database.
++
++        A missing feed for the current year means NVD has published no
++        records for that year yet, so it counts as empty. If any other
++        feed can't be downloaded, the cached data is used instead, as
++        long as it is no older than VULNIX_MAX_STALE_DAYS days (default
++        3). Otherwise the update fails.
++        """
+         changed = []
++        failed = []
++        current_year = str(date.today().year)
+         for a in self.relevant_archives():
+             arch = Archive(a)
+-            changed.append(arch.download(self.mirror, self.meta))
++            try:
++                changed.append(arch.download(self.mirror, self.meta))
++            except requests.HTTPError as e:
++                if str(a) == current_year and e.response.status_code == 404:
++                    _log.warning(
++                        "NVD has no feed for %s yet; treating it as empty", a
++                    )
++                else:
++                    failed.append(f"{a} ({e})")
++                continue
++            except requests.RequestException as e:
++                failed.append(f"{a} ({e})")
++                continue
+             self.add(arch)
++        if failed:
++            self.fall_back_to_cache(failed)
++            if any(changed):
++                self.reindex()
++            return
+         if any(changed):
+             self.meta.last_update = datetime.now()
+             self.reindex()
+ 
++    def fall_back_to_cache(self, failed):
++        """Use the cached data, or fail if it is missing or too old.
++
++        The last update time stays unchanged, so the next run tries
++        every feed that was due again.
++        """
++        max_days = int(os.environ.get("VULNIX_MAX_STALE_DAYS", "3"))
++        last = self.meta.last_update
++        feeds = ", ".join(failed)
++        if last == Meta.last_update:
++            raise RuntimeError(
++                f"Could not download NVD feeds: {feeds}. "
++                "There is no cached NVD data to fall back on."
++            )
++        if datetime.now() - last > timedelta(days=max_days):
++            raise RuntimeError(
++                f"Could not download NVD feeds: {feeds}. "
++                f"The cached NVD data, from {last:%Y-%m-%d %H:%M}, is more "
++                f"than {max_days} days old (VULNIX_MAX_STALE_DAYS)."
++            )
++        _log.warning(
++            "Could not download NVD feeds: %s. "
++            "Using cached NVD data from %s instead.",
++            feeds,
++            f"{last:%Y-%m-%d %H:%M}",
++        )
++
+     def add(self, archive):
+         advisories = self._root["advisory"]
+         for cve_id, adv in archive.items():
+diff --git a/src/vulnix/tests/conftest.py b/src/vulnix/tests/conftest.py
+index bae337f..0b853b4 100644
+--- a/src/vulnix/tests/conftest.py
++++ b/src/vulnix/tests/conftest.py
+@@ -43,7 +43,8 @@ class RequestHandler(http.server.SimpleHTTPRequestHandler):
+                 stat = os.fstat(f.fileno())
+                 content = f.read()
+         except (IOError, OSError):
+-            self.send_error(HTTPStatus.INTERNAL_SERVER_ERROR)
++            self.send_error(HTTPStatus.NOT_FOUND)
++            return
+         self.send_response(HTTPStatus.OK)
+         self.send_header("Content-Type", self.guess_type(fn))
+         self.send_header("Content-Length", stat.st_size)
+diff --git a/src/vulnix/tests/nvd_test.py b/src/vulnix/tests/nvd_test.py
+index 2fd55df..8dc1e18 100644
+--- a/src/vulnix/tests/nvd_test.py
++++ b/src/vulnix/tests/nvd_test.py
+@@ -1,5 +1,10 @@
++from datetime import date, datetime, timedelta
++
++import pytest
+ from conftest import load
+ 
++from vulnix.nvd import Meta
++
+ from vulnix.vulnerability import Node, Vulnerability
+ 
+ 
+@@ -24,3 +29,44 @@ def test_parse_vuln():
+         Node("python", "python", "3.8.0-beta1"),
+         Node("redhat", "virtualization", "4.0"),
+     ]
++
++
++def test_update_treats_missing_current_year_as_empty(nvd):
++    # pylint: disable=protected-access
++    nvd.available_archives = ["modified", date.today().year]
++    nvd.update()
++    assert len(nvd._root["advisory"]) == 3
++    assert nvd.meta.last_update > datetime.now() - timedelta(minutes=1)
++
++
++def test_update_fails_on_missing_past_year_without_cache(nvd):
++    nvd.available_archives = ["modified", 2001]
++    with pytest.raises(RuntimeError, match="no cached NVD data"):
++        nvd.update()
++
++
++def test_update_falls_back_to_recent_cache(nvd, caplog):
++    nvd.update()
++    last = datetime.now() - timedelta(days=1)
++    nvd.meta.last_update = last
++    nvd.mirror = nvd.mirror + "missing/"
++    nvd.update()
++    assert nvd.meta.last_update == last
++    assert nvd.by_id("CVE-2010-0748")
++    assert "Using cached NVD data" in caplog.text
++
++
++def test_update_fails_when_cache_is_too_old(nvd, monkeypatch):
++    nvd.update()
++    nvd.meta.last_update = datetime.now() - timedelta(days=5)
++    nvd.mirror = nvd.mirror + "missing/"
++    monkeypatch.setenv("VULNIX_MAX_STALE_DAYS", "3")
++    with pytest.raises(RuntimeError, match="more than 3 days old"):
++        nvd.update()
++
++
++def test_update_fails_when_mirror_unreachable_without_cache(nvd):
++    nvd.mirror = "http://127.0.0.1:9/"
++    with pytest.raises(RuntimeError, match="no cached NVD data"):
++        nvd.update()
++    assert nvd.meta.last_update == Meta.last_update

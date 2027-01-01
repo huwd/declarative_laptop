@@ -102,6 +102,9 @@
         # nix build .#cook-mcp  — the Cooklang MCP server, built from a reviewed tag
         cook-mcp = import ./packages/cook-mcp.nix { inherit pkgs; };
 
+        # nix run .#vulnix -- <args>  — vulnix that falls back to cached NVD data (ADR 0033)
+        vulnix = import ./packages/vulnix.nix { inherit pkgs; };
+
         # nix build .#vuln-triage  — validate the vulnerability triage and compile it for each scanner
         vuln-triage = import ./packages/vuln-triage.nix {
           inherit pkgs;
