@@ -2,7 +2,8 @@
 # A missing feed for the current year counts as empty; any other failure
 # uses the cached data if it's no older than VULNIX_MAX_STALE_DAYS (3).
 # Evaluation fails when nixpkgs moves vulnix on, so the patch is re-checked
-# against the new release, and dropped once upstream handles this.
+# against the new release, and dropped once upstream handles this:
+# https://github.com/nix-community/vulnix/issues/200
 { pkgs }:
 let
   patchedFor = "1.12.5";

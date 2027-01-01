@@ -92,3 +92,4 @@ Editorial improvements can include clearer wording, typo corrections and link fi
 | [0031](0031-record-github-advisory-aliases-in-the-triage-graph.md) | Record GitHub advisory aliases in the triage graph | Accepted |
 | [0032](0032-drop-the-local-ai-stack.md) | Drop the local AI stack until it's needed again | Accepted |
 | [0033](0033-fall-back-to-cached-nvd-data.md) | Fall back to cached NVD data when a feed can't be downloaded | Accepted |
+| [0034](0034-gate-pull-requests-on-new-vulnerabilities.md) | Gate pull requests on the vulnerabilities they add, and track the rest in an issue per package | Proposed |
