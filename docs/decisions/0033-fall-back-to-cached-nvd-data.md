@@ -4,7 +4,7 @@
 - **Decided by:** @huwd
 - **Decided:** 2027-01-01
 - **Recorded:** 2027-01-01
-- **Discussion:** [#207](https://github.com/huwd/declarative_laptop/issues/207), [#208](https://github.com/huwd/declarative_laptop/pull/208)
+- **Discussion:** [#207](https://github.com/huwd/declarative_laptop/issues/207), [#208](https://github.com/huwd/declarative_laptop/pull/208), [nix-community/vulnix#200](https://github.com/nix-community/vulnix/issues/200)
 
 ## Summary
 
@@ -69,4 +69,4 @@ Evaluation fails when nixpkgs moves vulnix on from 1.12.5, so the patch is check
 - A scan can pass on data up to 3 days old. Its output says so, and it shows in the pull request comment, so a reviewer can see how current it is. The nightly scan catches anything published in that gap.
 - The patch also makes vulnix's test server answer a missing file with 404, as a real mirror does, instead of 500.
 - vulnix reads only the last six yearly feeds. NVD groups those feeds by the year in the CVE ID, so a cache built from nothing in 2027 has no `CVE-2021-*` records, except the ones in the recent-changes feed. This is vulnix's design, not the patch's, and it's worth raising upstream with the fix.
-- The fix belongs upstream in nix-community/vulnix. Once a release includes it, `packages/vulnix.nix` and the patch go, and the call sites return to `nixpkgs#vulnix`.
+- The fix belongs upstream, and is proposed in [nix-community/vulnix#200](https://github.com/nix-community/vulnix/issues/200). Once a release includes it, `packages/vulnix.nix` and the patch go, and the call sites return to `nixpkgs#vulnix`.
