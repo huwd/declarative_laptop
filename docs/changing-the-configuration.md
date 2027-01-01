@@ -37,7 +37,7 @@ NixOS lists install it for every user and are part of the system; Home Manager l
 
 Within a kind, pick the file whose topic fits: a terminal tool such as `mdcat` goes in `terminal/tools.nix`, a desktop app in `modules/apps.nix`, and a container or language tool in `modules/development/default.nix`.
 
-Both laptops import the same files, except `modules/gaming.nix`, `modules/immurok.nix` and `modules/local-llm.nix`, which only the Framework imports.
+Both laptops import the same files, except `modules/gaming.nix` and `modules/immurok.nix`, which only the Framework imports.
 
 ### Find the package's name
 
