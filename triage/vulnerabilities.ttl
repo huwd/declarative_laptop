@@ -684,7 +684,7 @@ triage:libsndfile-1.2.2-unpatched
     vex:product <pkg:nix/libsndfile@1.2.2> ;
     vex:vulnerability nvd:CVE-2024-50613 , nvd:CVE-2025-52194 , nvd:CVE-2025-56226 ;
     vex:status "affected" ;
-    triage:until "2027-01-03"^^xsd:date ;
+    triage:until "2027-01-24"^^xsd:date ;
     vex:statusNotes """
         No release since 1.2.2, and Nixpkgs has no patch for these three (re-checked on 2026-11-22).
         All need a crafted audio file opened by an app using libsndfile;
@@ -696,12 +696,14 @@ triage:libsndfile-1.2.2-unpatched
         CVE-2024-50613 and CVE-2025-56226 are in the MPEG Layer III encoder, reached only when writing MP3; CVE-2025-52194, the IRCAM header overflow, is the one that matters, and nothing here opens IRCAM files on its own.
         None is in CISA's KEV catalogue. A fix would have to patch libsndfile itself, rebuilding PipeWire, PulseAudio and GStreamer, so it isn't run ahead (ADR 0029).
         Renewed to 2027-01-03.
+        Re-checked on 2027-01-01: still no release, and nixos-unstable still ships 1.2.2 without these three patches. NixOS/nixpkgs#610146, opened that day against staging, backports upstream's fix for CVE-2025-52194 (commit 7ff854d1). It rebuilds about 10,000 packages, so it needs a staging cycle to reach nixos-unstable.
+        Renewed to 2027-01-24, three weeks for that cycle. Before it expires, check whether #610146 has reached nixos-unstable: if it has, CVE-2025-52194 moves to a fixed statement, and the two MP3 encoder CVEs stay here.
         Drop this statement when a fixed libsndfile lands.
         """ ;
     vex:actionStatement """
         do not open untrusted IRCAM, WAV or AIFF files in apps that use libsndfile; stick to audio from sources you trust.
         """ ;
-    rdfs:seeAlso <https://github.com/huwd/declarative_laptop/issues/17> .
+    rdfs:seeAlso <https://github.com/huwd/declarative_laptop/issues/17> , <https://github.com/NixOS/nixpkgs/pull/610146> .
 
 
 triage:sqlite-3.54.1
